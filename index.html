@@ -1818,7 +1818,6 @@ f.addEventListener('submit',e=>{e.preventDefault();if(step===1)next1();else if(s
 const MAPS_KEY="AIzaSyAffalTNjXPSVz-yNP33xdn1LBqf_ZdIv4";
 /* Estimate settings. rates = rupees per km by load weight (tons) and body type. The estimate shows only when on is true. */
 const EST={on:false,min:0,lo:0.05,hi:0.08,round:500,rates:{}};
-const CITIES=["Pune","Mumbai","Chhatrapati Sambhajinagar","Nashik","Satara","Jaysinghpur","Ahilyanagar","Nagpur","Sangli","Ahmedabad","Halol","Surat","Zaheerabad","Hyderabad","Chennai","Coimbatore","Bengaluru","Vijayawada"];
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let gOK=!!MAPS_KEY,acN=0,rtN=0;
@@ -1843,14 +1842,11 @@ const fromI=$('qcFrom'),toI=$('qcTo');
   const inp=$(id);if(!inp)return;
   const ul=document.createElement('ul');ul.className='cb-list';ul.setAttribute('role','listbox');inp.parentNode.appendChild(ul);
   let idx=-1,g=[],ctl=null,gt=0;
-  function render(all){const q=inp.value.trim().toLowerCase();
-    const list=(all||!q)?CITIES:CITIES.filter(c=>c.toLowerCase().includes(q));
-    let h=list.map(c=>'<li role="option">'+c+'</li>').join('');
-    h+=g.map((x,i)=>'<li role="option" data-g="'+i+'">'+esc(x.main)+(x.sec?'<small>'+esc(x.sec)+'</small>':'')+'</li>').join('');
+  function render(){
+    let h=g.map((x,i)=>'<li role="option" data-g="'+i+'">'+esc(x.main)+(x.sec?'<small>'+esc(x.sec)+'</small>':'')+'</li>').join('');
     if(g.length)h+='<li class="none gx">Powered by Google</li>';
-    if(!h)h='<li class="none" data-use="1">Use "'+esc(inp.value)+'"</li>';
-    ul.innerHTML=h;idx=-1}
-  function open(all){render(all);ul.classList.add('open');inp.setAttribute('aria-expanded','true')}
+    ul.innerHTML=h;idx=-1;return !!h}
+  function open(){if(render()){ul.classList.add('open');inp.setAttribute('aria-expanded','true')}else close()}
   function close(){ul.classList.remove('open');inp.setAttribute('aria-expanded','false')}
   function pick(li){
     if(li.dataset.g!==undefined){const x=g[+li.dataset.g];inp.value=x.full;inp.dataset.pid=x.id;inp.dataset.main=x.main;inp.dataset.sec=x.sec}
@@ -1861,14 +1857,14 @@ const fromI=$('qcFrom'),toI=$('qcTo');
     const q=inp.value.trim();
     if(q.length<3||!gOK){g=[];return}
     gt=setTimeout(()=>{ctl=new AbortController();const mine=ctl;
-      gAuto(q,mine.signal).then(r=>{if(mine.signal.aborted||inp.value.trim()!==q)return;g=r;if(ul.classList.contains('open'))render(false)})},350)}
-  inp.addEventListener('focus',()=>open(true));
-  inp.addEventListener('click',()=>open(true));
-  inp.addEventListener('input',()=>{delete inp.dataset.pid;delete inp.dataset.main;delete inp.dataset.sec;g=[];open(false);suggest()});
+      gAuto(q,mine.signal).then(r=>{if(mine.signal.aborted||inp.value.trim()!==q)return;g=r;if(document.activeElement===inp)open()})},350)}
+  inp.addEventListener('focus',()=>open());
+  inp.addEventListener('click',()=>open());
+  inp.addEventListener('input',()=>{delete inp.dataset.pid;delete inp.dataset.main;delete inp.dataset.sec;g=[];close();suggest()});
   inp.addEventListener('change',()=>inp.dispatchEvent(new Event('qc:set',{bubbles:true})));
   ul.addEventListener('mousedown',e=>{const li=e.target.closest('li');if(!li)return;e.preventDefault();if(li.dataset.use||li.classList.contains('gx')){close();return}pick(li)});
   inp.addEventListener('keydown',e=>{const items=[...ul.querySelectorAll('li:not(.none)')];
-    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!ul.classList.contains('open'))open(true);
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!ul.classList.contains('open'))open();
       idx=e.key==='ArrowDown'?Math.min(items.length-1,idx+1):Math.max(0,idx-1);items.forEach((x,i)=>x.classList.toggle('act',i===idx));items[idx]&&items[idx].scrollIntoView({block:'nearest'})}
     else if(e.key==='Enter'&&ul.classList.contains('open')&&idx>=0){e.preventDefault();pick(items[idx])}
     else if(e.key==='Escape'||e.key==='Tab')close()});
