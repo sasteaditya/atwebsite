@@ -589,7 +589,7 @@ function applyDraft() {
   if (!draft) { $("draftBar").hidden = true; return; }
   const d = draft, wt = d.weight === "part" ? "" : String(d.weight || ""), body = d.body === "container" ? "Container body" : "Open body";
   store.set("cName", d.name || ""); store.set("cMob", d.mobile || "");
-  resetForm({ capacity: wt, material: d.material || "", notes: [body, d.weight === "part" ? "Part load" : ""].filter(Boolean).join(". "),
+  resetForm({ capacity: wt, material: d.material || "", notes: [body, d.vehicle ? "Preferred vehicle: " + d.vehicle : "", d.weight === "part" ? "Part load" : ""].filter(Boolean).join(". "),
     consignors: [{ name: d.from.name, lp: d.from.lp, addr: d.from.addr }], consignees: [{ name: d.to.name, dest: d.to.lp, addr: d.to.addr }] });
   if (d.date && d.date >= isoDay(0)) $("b_loadDate").value = d.date;
   draft.sig = curSig(); syncChips(); renderSlip(); formTouched = true; viewAuto = false; setView("book", true); $("draftBar").hidden = false; $("bBook").textContent = bookLabel();

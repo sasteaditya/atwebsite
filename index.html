@@ -1740,7 +1740,8 @@ function go(n){step=n;f.querySelectorAll('.qc-step').forEach(x=>{x.hidden=x.data
   const fo={1:from,2:$('qcName'),3:$('qcCode')}[n];setTimeout(()=>{try{fo.focus({preventScroll:n===1})}catch(e){}},30)}
 function say(t,k){msg.textContent=t||'';msg.className='qc-msg'+(k?' '+k:'')}
 /* Every "Get a quote" / "Send inquiry" button on the page lands here: it fills the weight and body type, then takes the visitor to the booking card at the top */
-window.atBook=function(o){o=o||{};
+let pickVeh='';
+window.atBook=function(o){o=o||{};pickVeh=String(o.v||'').slice(0,60);
   if(o.lt==='part')w.value='part';else if(o.w&&[...w.options].some(x=>x.value===String(o.w)))w.value=String(o.w);
   w.dispatchEvent(new Event('change',{bubbles:true}));
   if(o.t){const b=seg.querySelector('.pill[data-t="'+o.t+'"]');if(b)b.click()}
@@ -1807,7 +1808,7 @@ async function verify(){
   try{
     const j=await api('custLeadVerify',{email:em,code,name:$('qcName').value.trim(),company:$('qcCo').value.trim(),mobile:mob10($('qcMob').value)});
     let est=null;try{est=JSON.parse($('qcEst').dataset.est||'null')}catch(e){}
-    const draft={est,at:Date.now(),from:place(from),to:place(to),weight:w.value,body,material:$('qcMat').value.trim(),date:$('qcDate').value,name:$('qcName').value.trim(),company:$('qcCo').value.trim(),mobile:mob10($('qcMob').value)};
+    const draft={est,at:Date.now(),from:place(from),to:place(to),weight:w.value,body,vehicle:pickVeh,material:$('qcMat').value.trim(),date:$('qcDate').value,name:$('qcName').value.trim(),company:$('qcCo').value.trim(),mobile:mob10($('qcMob').value)};
     try{localStorage.setItem('atPortal.token',j.token);localStorage.setItem('atPortal.email',em);localStorage.setItem('atPortal.draft',JSON.stringify(draft));sessionStorage.setItem('atPortal.view','book')}catch(e){}
     busy(false);say('Verified. Opening your account...','ok');
     location.href='/portal?confirm=1';
