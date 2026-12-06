@@ -1778,11 +1778,11 @@ async function sendCode(again){
   const em=email.value.trim().toLowerCase();
   const b=again?$('qcResend'):$('qcNext2');const old=b.innerHTML;b.disabled=true;if(!again)b.textContent='Sending code...';say('');
   try{
-    await api('leadCode',{email:em,hp:$('qcHp').value});
+    await api('custLeadCode',{email:em,hp:$('qcHp').value});
     $('qcCodeTo').textContent='We sent a 6-digit code to '+em+'. It can take a minute; check the spam folder too.';
     $('qcCode').value='';resendAt=Date.now()+30000;clearTimeout(rt);tick();
     if(!again)go(3);else say('A new code is on its way.','ok');
-  }catch(e){if(/unknown action|setup/i.test(e.message+(e.code||'')))fallback();else say(e.message,'err');if(again)b.disabled=false}
+  }catch(e){if(/unknown|setup|sign in again/i.test(e.message+(e.code||''))||e.code==='auth')fallback();else say(e.message,'err');if(again)b.disabled=false}
   finally{if(!again){b.disabled=false;b.innerHTML=old}}}
 function next2(){
   const nm=$('qcName').value.trim(),em=email.value.trim();
@@ -1800,7 +1800,7 @@ async function verify(){
   const b=$('qcVerify'),old=b.innerHTML;if(b.disabled)return;b.disabled=true;b.textContent='Checking...';say('');
   const em=email.value.trim().toLowerCase();
   try{
-    const j=await api('leadVerify',{email:em,code,name:$('qcName').value.trim(),company:$('qcCo').value.trim(),mobile:mob10($('qcMob').value)});
+    const j=await api('custLeadVerify',{email:em,code,name:$('qcName').value.trim(),company:$('qcCo').value.trim(),mobile:mob10($('qcMob').value)});
     const draft={at:Date.now(),from:place(from),to:place(to),weight:w.value,body,material:$('qcMat').value.trim(),date:$('qcDate').value,name:$('qcName').value.trim(),company:$('qcCo').value.trim(),mobile:mob10($('qcMob').value)};
     try{localStorage.setItem('atPortal.token',j.token);localStorage.setItem('atPortal.email',em);localStorage.setItem('atPortal.draft',JSON.stringify(draft));sessionStorage.setItem('atPortal.view','book')}catch(e){}
     say('Verified. Opening your account...','ok');
