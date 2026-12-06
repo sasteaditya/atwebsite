@@ -530,6 +530,12 @@ html[data-theme=dark] .qc-f select option{background:#0b1f3a;color:#e9f1fa}
 .qc-row{display:grid;grid-template-columns:1fr 1.2fr;gap:12px;margin-top:14px;align-items:end}
 .qc-body .seg{display:flex;height:46px;align-items:center}
 .qc-body .seg .pill{flex:1;height:100%;padding:0 10px;font-size:14px}
+.spin{display:inline-block;width:1em;height:1em;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:atspin .7s linear infinite;vertical-align:-.15em;margin-right:8px}
+@keyframes atspin{to{transform:rotate(360deg)}}
+.qc-bar{height:3px;margin-top:12px;border-radius:3px;background:rgba(127,127,127,.2);overflow:hidden}
+.qc-bar i{display:block;height:100%;width:40%;background:#38a8e8;border-radius:3px;animation:atbar 1.2s ease-in-out infinite}
+@keyframes atbar{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+@media(prefers-reduced-motion:reduce){.spin,.qc-bar i{animation-duration:2.4s}}
 .qc-go{width:100%;margin-top:16px;justify-content:center;height:50px;font-size:16px}
 @media(max-width:600px){.qc{padding:22px 18px}.qc-row{grid-template-columns:1fr}.qc-route{grid-template-columns:1fr;}.qc-swap{width:100%;height:36px}.qc-swap svg{transform:rotate(90deg)}}
 
@@ -1740,8 +1746,13 @@ function next1(){
   if(b.length<3)return bad(to,'Enter the unloading location.');
   if(a.toLowerCase()===b.toLowerCase())return bad(to,'Loading and unloading locations are the same. Please check.');
   go(2)}
-$('qcNext1').onclick=next1;$('qcEdit').onclick=()=>go(1);
+from.addEventListener('focus',warm,{once:true});to.addEventListener('focus',warm,{once:true});$('qcNext1').onclick=next1;$('qcEdit').onclick=()=>go(1);
 [from,to].forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.defaultPrevented&&!document.querySelector('.cb-list.open li.act')){e.preventDefault();next1()}}));
+function busy(on,t){const m=msg;let bar=$('qcBar');
+  if(!on){if(bar)bar.remove();return}
+  m.className='qc-msg';m.textContent=t||'';
+  if(!bar){bar=document.createElement('div');bar.id='qcBar';bar.className='qc-bar';bar.innerHTML='<i></i>';m.after(bar)}}
+let warmed=false;function warm(){if(warmed)return;warmed=true;try{fetch(API,{method:'POST',body:JSON.stringify({action:'custWarm'}),keepalive:true}).catch(()=>{})}catch(e){}}
 async function api(action,payload){
   let r,j;
   try{r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({action},payload))})}catch(e){throw new Error('Could not connect. Please check your internet and try again.')}
@@ -1760,14 +1771,14 @@ function fallback(){say('');const m=msg;m.className='qc-msg err';m.textContent='
   m.appendChild(b)}
 async function sendCode(again){
   const em=email.value.trim().toLowerCase();
-  const b=again?$('qcResend'):$('qcNext2');const old=b.innerHTML;b.disabled=true;if(!again)b.textContent='Sending code...';say('');
+  const b=again?$('qcResend'):$('qcNext2');const old=b.innerHTML;b.disabled=true;if(!again)b.innerHTML='<span class="spin"></span>Sending code...';say('');busy(true,again?'Sending a new code...':'Sending your code. This takes a few seconds...');
   try{
     await api('custLeadCode',{email:em,hp:$('qcHp').value});
     $('qcCodeTo').textContent='We sent a 6-digit code to '+em+'. It can take a minute; check the spam folder too.';
     $('qcCode').value='';resendAt=Date.now()+30000;clearTimeout(rt);tick();
     if(!again)go(3);else say('A new code is on its way.','ok');
   }catch(e){if(/unknown|setup|sign in again/i.test(e.message+(e.code||''))||e.code==='auth')fallback();else say(e.message,'err');if(again)b.disabled=false}
-  finally{if(!again){b.disabled=false;b.innerHTML=old}}}
+  finally{busy(false);if(!again){b.disabled=false;b.innerHTML=old}}}
 function next2(){
   const nm=$('qcName').value.trim(),em=email.value.trim();
   if(nm.length<2)return bad($('qcName'),'Enter your name.');
@@ -1781,16 +1792,16 @@ function place(i){const full=i.value.trim(),main=i.dataset.main||full;return {na
 async function verify(){
   const code=$('qcCode').value.replace(/\D/g,'');
   if(code.length!==6)return bad($('qcCode'),'Enter the 6-digit code from the email.');
-  const b=$('qcVerify'),old=b.innerHTML;if(b.disabled)return;b.disabled=true;b.textContent='Checking...';say('');
+  const b=$('qcVerify'),old=b.innerHTML;if(b.disabled)return;b.disabled=true;b.innerHTML='<span class="spin"></span>Checking...';say('');busy(true,'Checking your code and opening your account...');
   const em=email.value.trim().toLowerCase();
   try{
     const j=await api('custLeadVerify',{email:em,code,name:$('qcName').value.trim(),company:$('qcCo').value.trim(),mobile:mob10($('qcMob').value)});
     let est=null;try{est=JSON.parse($('qcEst').dataset.est||'null')}catch(e){}
     const draft={est,at:Date.now(),from:place(from),to:place(to),weight:w.value,body,material:$('qcMat').value.trim(),date:$('qcDate').value,name:$('qcName').value.trim(),company:$('qcCo').value.trim(),mobile:mob10($('qcMob').value)};
     try{localStorage.setItem('atPortal.token',j.token);localStorage.setItem('atPortal.email',em);localStorage.setItem('atPortal.draft',JSON.stringify(draft));sessionStorage.setItem('atPortal.view','book')}catch(e){}
-    say('Verified. Opening your account...','ok');
+    busy(false);say('Verified. Opening your account...','ok');
     location.href='/portal?confirm=1';
-  }catch(e){say(e.message,'err');$('qcCode').select();b.disabled=false;b.innerHTML=old}}
+  }catch(e){busy(false);say(e.message,'err');$('qcCode').select();b.disabled=false;b.innerHTML=old}}
 $('qcVerify').onclick=verify;
 $('qcCode').addEventListener('input',()=>{const v=$('qcCode').value.replace(/\D/g,'').slice(0,6);$('qcCode').value=v;if(v.length===6)verify()});
 f.addEventListener('submit',e=>{e.preventDefault();if(step===1)next1();else if(step===2)next2();else verify()});
