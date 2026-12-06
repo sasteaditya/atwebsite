@@ -533,6 +533,21 @@ html[data-theme=dark] .qc-f select option{background:#0b1f3a;color:#e9f1fa}
 .qc-go{width:100%;margin-top:16px;justify-content:center;height:50px;font-size:16px}
 @media(max-width:600px){.qc{padding:22px 18px}.qc-row{grid-template-columns:1fr}.qc-route{grid-template-columns:1fr;}.qc-swap{width:100%;height:36px}.qc-swap svg{transform:rotate(90deg)}}
 
+.qc-step[hidden]{display:none}
+.qc-sum{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(245,179,36,.1);font-size:14px;font-weight:600;color:var(--ink)}
+.qc-sum span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qc-link{background:none;border:0;padding:4px 2px;font:600 13.5px "IBM Plex Sans",system-ui,sans-serif;color:var(--sky-soft);text-decoration:underline;cursor:pointer}
+.qc-links{display:flex;justify-content:space-between;gap:12px;margin-top:12px}
+.qc-links .qc-link:disabled{opacity:.55;cursor:default;text-decoration:none}
+.qc-fine{margin:10px 0 0;font-size:12.5px;line-height:1.45;color:var(--muted)}
+.qc-fine.qc-to{margin:0 0 12px;font-size:14px;color:var(--ink)}
+.qc-code{text-align:center;letter-spacing:.5em;font:700 24px "IBM Plex Sans",system-ui,sans-serif!important;height:56px!important}
+.qc-msg{min-height:0;margin:12px 0 0;font-size:13.5px;line-height:1.45;color:var(--muted)}
+.qc-msg:empty{display:none}
+.qc-msg.err{color:#c62828}
+html[data-theme=dark] .qc-msg.err{color:#ff8a80}
+.qc-msg.ok{color:#16a34a}
+.qc-msg button{margin-left:6px}
 .qc-route label{position:relative;display:block}
 .cb-list{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;margin:0;padding:6px;list-style:none;max-height:224px;overflow:auto;border-radius:14px;background:#fff;border:1px solid #dce6f2;box-shadow:0 18px 40px rgba(11,31,58,.22);display:none;min-width:190px}
 .cb-list.open{display:block}
@@ -829,7 +844,6 @@ html[data-theme=dark] .fm b{color:#fff}html[data-theme=dark] .fm small{color:#a9
 html[data-theme=dark] .tk-wrapA{--ink:#e9f1fa;--muted:#a9bcd3;--line:rgba(159,214,245,.18);--bg-w:#0b1f3a}
 @media(min-width:961px){.loc-wrap{align-items:stretch}.loc-wrap .map-card{position:static;display:flex;flex-direction:column}.loc-wrap .map-card .tk-wrapA{margin-top:auto;padding-top:16px}}
 .lg-st,html[data-theme=dark] .lg-st{width:30px;background:linear-gradient(90deg,#f59e0b 0 20%,#14b8a6 20% 40%,#8b5cf6 40% 60%,#f43f5e 60% 80%,#22c55e 80%)}
-@media(max-width:640px){.qc-row.qc-row1,.qc-row.qc-row2{display:none}}
 @media(max-width:640px){.tk-wrapA{display:none}}
 @media(max-width:640px){
 .svc-grid{gap:10px}
@@ -956,28 +970,47 @@ html[data-theme=dark] .trk-f input{background:#0e2647;border-color:rgba(159,214,
     </div>
 
     <div class="hero-right">
-    <div class="card qc" id="quote" aria-label="Quick quote">
-      <div class="qc-h"><div><b>Get a quick quote</b><small>Tell us the route. We will reply with a rate.</small></div><span class="qc-badge">Free</span></div>
-      <form id="qcForm" class="qc-f" autocomplete="off">
-        <div class="qc-route">
-          <label><small>Pickup</small><input role="combobox" aria-autocomplete="list" aria-expanded="false" id="qcFrom" placeholder="Type any city or plant" required></label>
-          <button type="button" class="qc-swap" id="qcSwap" aria-label="Swap pickup and drop"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h16M15 4l4 4-4 4M21 16H5M9 12l-4 4 4 4"/></svg></button>
-          <label><small>Drop</small><input role="combobox" aria-autocomplete="list" aria-expanded="false" id="qcTo" placeholder="Type any city or plant" required></label>
+    <div class="card qc" id="quote" aria-label="Book a vehicle">
+      <div class="qc-h"><div><b id="qcTitle">Book a vehicle</b><small id="qcSub">Where should we load, and where does it go?</small></div><span class="qc-badge">Free</span></div>
+      <form id="qcForm" class="qc-f" autocomplete="off" novalidate>
+        <div class="qc-step" data-s="1">
+          <div class="qc-route">
+            <label><small>Loading location</small><input role="combobox" aria-autocomplete="list" aria-expanded="false" id="qcFrom" placeholder="Type any city, plant or address"></label>
+            <button type="button" class="qc-swap" id="qcSwap" aria-label="Swap loading and unloading location"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h16M15 4l4 4-4 4M21 16H5M9 12l-4 4 4 4"/></svg></button>
+            <label><small>Unloading location</small><input role="combobox" aria-autocomplete="list" aria-expanded="false" id="qcTo" placeholder="Type any city, plant or address"></label>
+          </div>
+          <button class="btn btn-primary qc-go" type="button" id="qcNext1">Continue <span aria-hidden="true">&rarr;</span></button>
         </div>
-        
-        <div class="qc-row">
-          <label><small>Load weight</small><select id="qcW"></select></label>
-          <div class="qc-body"><small>Body type</small><div class="seg" id="qcBody"><button type="button" class="pill" data-t="open" aria-pressed="true">Open</button><button type="button" class="pill" data-t="container" aria-pressed="false">Container</button></div></div>
+        <div class="qc-step" data-s="2" hidden>
+          <div class="qc-sum"><span id="qcSumRoute"></span><button type="button" class="qc-link" id="qcEdit">Change</button></div>
+          <div class="qc-row">
+            <label><small>Load weight</small><select id="qcW"></select></label>
+            <div class="qc-body"><small>Body type</small><div class="seg" id="qcBody"><button type="button" class="pill" data-t="open" aria-pressed="true">Open</button><button type="button" class="pill" data-t="container" aria-pressed="false">Container</button></div></div>
+          </div>
+          <div class="qc-row qc-row2">
+            <label><small>Material</small><input id="qcMat" list="qcMatList" placeholder="e.g. steel coils, pipes" autocomplete="off"><datalist id="qcMatList"><option value="Steel coils"><option value="Steel plates"><option value="Steel pipes"><option value="Machinery"><option value="Construction material"><option value="Packed goods"></datalist></label>
+            <label><small>Loading date</small><input id="qcDate" type="date"></label>
+          </div>
+          <div class="qc-row qc-row2">
+            <label><small>Your name</small><input id="qcName" maxlength="80" autocomplete="name"></label>
+            <label><small>Company</small><input id="qcCo" maxlength="120" autocomplete="organization"></label>
+          </div>
+          <div class="qc-row qc-row2">
+            <label><small>Email</small><input id="qcEmail" type="email" inputmode="email" maxlength="120" autocomplete="email" placeholder="name@company.com"></label>
+            <label><small>Mobile</small><input id="qcMob" type="tel" inputmode="tel" maxlength="16" autocomplete="tel" placeholder="10-digit number"></label>
+          </div>
+          <input type="text" id="qcHp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+          <div class="qc-est" id="qcEst" hidden aria-live="polite"></div>
+          <button class="btn btn-primary qc-go" type="button" id="qcNext2">Verify email and continue <span aria-hidden="true">&rarr;</span></button>
+          <p class="qc-fine">We will email you a 6-digit code. No password needed.</p>
         </div>
-        <div class="qc-row qc-row2">
-          <label><small>Material</small><input id="qcMat" list="qcMatList" placeholder="e.g. steel coils, pipes" autocomplete="off"><datalist id="qcMatList"><option value="Steel coils"><option value="Steel plates"><option value="Steel pipes"><option value="Machinery"><option value="Construction material"><option value="Packed goods"></datalist></label>
-          <label><small>Required from</small><input id="qcDate" type="date"></label>
+        <div class="qc-step" data-s="3" hidden>
+          <p class="qc-fine qc-to" id="qcCodeTo"></p>
+          <label><small>6-digit code</small><input id="qcCode" class="qc-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="------"></label>
+          <button class="btn btn-primary qc-go" type="button" id="qcVerify">Verify and continue <span aria-hidden="true">&rarr;</span></button>
+          <div class="qc-links"><button type="button" class="qc-link" id="qcResend">Send a new code</button><button type="button" class="qc-link" id="qcBack2">Change email</button></div>
         </div>
-        <div class="qc-row qc-row1">
-          <label><small>How often do you ship?</small><select id="qcFreq"><option value="">Select (optional)</option><option>One-time load</option><option>A few loads a month</option><option>Regular, weekly or daily</option><option>Contract / long term</option></select></label>
-        </div>
-        <div class="qc-est" id="qcEst" hidden aria-live="polite"></div>
-        <button class="btn btn-primary qc-go" type="submit">Get my quote <span aria-hidden="true">&rarr;</span></button>
+        <p class="qc-msg" id="qcMsg" role="status" aria-live="polite"></p>
       </form>
     </div>
     </div>
@@ -1694,22 +1727,88 @@ renderFleet();
 
 
 
-/* Quick quote */
+/* Booking start: route, details, email code, then the customer portal */
 (function(){
-const f=document.getElementById('qcForm');if(!f)return;
-const w=document.getElementById('qcW'),from=document.getElementById('qcFrom'),to=document.getElementById('qcTo'),seg=document.getElementById('qcBody');
+const API="https://script.google.com/macros/s/AKfycbzSpHDJ2-i3b35geMmvIl3z8ZbAuBX0q1aK67kpYssWdmNwEsm7xXbnmhusUfHM33Ae/exec";
+const $=id=>document.getElementById(id);
+const f=$('qcForm');if(!f)return;
+const w=$('qcW'),from=$('qcFrom'),to=$('qcTo'),seg=$('qcBody'),msg=$('qcMsg'),email=$('qcEmail');
 w.innerHTML=WEIGHTS.map(x=>'<option value="'+x+'">'+x+' ton (full load)</option>').join('')+'<option value="part">Part load</option>';
-w.value="12";let body="open";
+w.value="12";let body="open",step=1,resendAt=0,rt=0,verifiedFor="";
 seg.querySelectorAll('.pill').forEach(b=>b.onclick=()=>{body=b.dataset.t;seg.querySelectorAll('.pill').forEach(x=>x.setAttribute('aria-pressed',x===b))});
-document.getElementById('qcSwap').onclick=()=>{const t=from.value;from.value=to.value;to.value=t};
-f.addEventListener('submit',e=>{e.preventDefault();
-  const part=w.value==='part';
-  openInquiry(part?{lt:'part',t:body}:{w:w.value,t:body});
-  const d=document.getElementById('inquiry');
-  d.querySelector('[name=from]').value=from.value.trim();d.querySelector('[name=to]').value=to.value.trim();
-  const m=document.getElementById('qcMat').value.trim(),dt=document.getElementById('qcDate').value,fq=document.getElementById('qcFreq').value;
-  if(m)d.querySelector('[name=material]').value=m;if(dt)d.querySelector('[name=date]').value=dt;if(fq){const ms=d.querySelector('[name=message]');if(ms&&!ms.value)ms.value='Shipping frequency: '+fq;}
-});
+$('qcSwap').onclick=()=>{const t=from.value,p=from.dataset.pid,m=from.dataset.main,s=from.dataset.sec;
+  from.value=to.value;set(from,to.dataset.pid,to.dataset.main,to.dataset.sec);to.value=t;set(to,p,m,s)};
+function set(i,p,m,s){['pid','main','sec'].forEach((k,n)=>{const v=[p,m,s][n];if(v)i.dataset[k]=v;else delete i.dataset[k]})}
+const day=n=>{const d=new Date(Date.now()+n*864e5);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+$('qcDate').min=day(0);$('qcDate').value=day(1);
+const titles={1:['Book a vehicle','Where should we load, and where does it go?'],2:['A few details','So we can match the right vehicle.'],3:['Check your email','Enter the code we sent you.']};
+function go(n){step=n;f.querySelectorAll('.qc-step').forEach(x=>{x.hidden=x.dataset.s!=String(n)});
+  $('qcTitle').textContent=titles[n][0];$('qcSub').textContent=titles[n][1];say('');
+  if(n===2)$('qcSumRoute').textContent=from.value.trim()+'  →  '+to.value.trim();
+  const fo={1:from,2:$('qcName'),3:$('qcCode')}[n];setTimeout(()=>{try{fo.focus({preventScroll:n===1})}catch(e){}},30)}
+function say(t,k){msg.textContent=t||'';msg.className='qc-msg'+(k?' '+k:'')}
+function bad(el,t){say(t,'err');if(el){el.setAttribute('aria-invalid','true');try{el.focus()}catch(e){}}}
+f.addEventListener('input',e=>{if(e.target.getAttribute&&e.target.getAttribute('aria-invalid'))e.target.removeAttribute('aria-invalid');if(msg.classList.contains('err'))say('')});
+const mob10=v=>{let d=String(v||'').replace(/\D/g,'');if(d.length===12&&d.startsWith('91'))d=d.slice(2);if(d.length===11&&d[0]==='0')d=d.slice(1);return /^[6-9]\d{9}$/.test(d)?d:''};
+function next1(){
+  const a=from.value.trim(),b=to.value.trim();
+  if(a.length<3)return bad(from,'Enter the loading location.');
+  if(b.length<3)return bad(to,'Enter the unloading location.');
+  if(a.toLowerCase()===b.toLowerCase())return bad(to,'Loading and unloading locations are the same. Please check.');
+  go(2)}
+$('qcNext1').onclick=next1;$('qcEdit').onclick=()=>go(1);
+[from,to].forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.defaultPrevented&&!document.querySelector('.cb-list.open li.act')){e.preventDefault();next1()}}));
+async function api(action,payload){
+  let r,j;
+  try{r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({action},payload))})}catch(e){throw new Error('Could not connect. Please check your internet and try again.')}
+  try{j=await r.json()}catch(e){throw new Error('Something went wrong. Please try again, or call 8007500060.')}
+  if(!j.ok)throw Object.assign(new Error(j.error||'Something went wrong.'),{code:j.code});
+  return j}
+function tick(){const s=Math.ceil((resendAt-Date.now())/1000),b=$('qcResend');
+  if(s>0){b.disabled=true;b.textContent='Send a new code in '+s+'s';rt=setTimeout(tick,1000)}else{b.disabled=false;b.textContent='Send a new code'}}
+function fallback(){say('');const m=msg;m.className='qc-msg err';m.textContent='Email verification is not available right now. ';
+  const b=document.createElement('button');b.type='button';b.className='qc-link';b.textContent='Send this as a quote request instead';
+  b.onclick=()=>{const part=w.value==='part';openInquiry(part?{lt:'part',t:body}:{w:w.value,t:body});const d=$('inquiry');
+    d.querySelector('[name=from]').value=from.value.trim();d.querySelector('[name=to]').value=to.value.trim();
+    const mt=$('qcMat').value.trim(),dt=$('qcDate').value;if(mt)d.querySelector('[name=material]').value=mt;if(dt)d.querySelector('[name=date]').value=dt;
+    const nm=d.querySelector('[name=name]'),em=d.querySelector('[name=email]'),ph=d.querySelector('[name=phone]'),co=d.querySelector('[name=company]');
+    if(nm)nm.value=$('qcName').value.trim();if(em)em.value=email.value.trim();if(ph)ph.value=$('qcMob').value.trim();if(co)co.value=$('qcCo').value.trim()};
+  m.appendChild(b)}
+async function sendCode(again){
+  const em=email.value.trim().toLowerCase();
+  const b=again?$('qcResend'):$('qcNext2');const old=b.innerHTML;b.disabled=true;if(!again)b.textContent='Sending code...';say('');
+  try{
+    await api('leadCode',{email:em,hp:$('qcHp').value});
+    $('qcCodeTo').textContent='We sent a 6-digit code to '+em+'. It can take a minute; check the spam folder too.';
+    $('qcCode').value='';resendAt=Date.now()+30000;clearTimeout(rt);tick();
+    if(!again)go(3);else say('A new code is on its way.','ok');
+  }catch(e){if(/unknown action|setup/i.test(e.message+(e.code||'')))fallback();else say(e.message,'err');if(again)b.disabled=false}
+  finally{if(!again){b.disabled=false;b.innerHTML=old}}}
+function next2(){
+  const nm=$('qcName').value.trim(),em=email.value.trim();
+  if(nm.length<2)return bad($('qcName'),'Enter your name.');
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return bad(email,'Enter your email, like name@company.com.');
+  if(!mob10($('qcMob').value))return bad($('qcMob'),'Enter a 10-digit mobile number.');
+  if(!$('qcDate').value||$('qcDate').value<day(0))return bad($('qcDate'),'Choose a loading date from today onwards.');
+  sendCode(false)}
+$('qcNext2').onclick=next2;$('qcResend').onclick=()=>sendCode(true);
+$('qcBack2').onclick=()=>{clearTimeout(rt);go(2)};
+function place(i){const full=i.value.trim(),main=i.dataset.main||full;return {name:main,lp:main,addr:i.dataset.main?full:'',pid:i.dataset.pid||''}}
+async function verify(){
+  const code=$('qcCode').value.replace(/\D/g,'');
+  if(code.length!==6)return bad($('qcCode'),'Enter the 6-digit code from the email.');
+  const b=$('qcVerify'),old=b.innerHTML;if(b.disabled)return;b.disabled=true;b.textContent='Checking...';say('');
+  const em=email.value.trim().toLowerCase();
+  try{
+    const j=await api('leadVerify',{email:em,code,name:$('qcName').value.trim(),company:$('qcCo').value.trim(),mobile:mob10($('qcMob').value)});
+    const draft={at:Date.now(),from:place(from),to:place(to),weight:w.value,body,material:$('qcMat').value.trim(),date:$('qcDate').value,name:$('qcName').value.trim(),company:$('qcCo').value.trim(),mobile:mob10($('qcMob').value)};
+    try{localStorage.setItem('atPortal.token',j.token);localStorage.setItem('atPortal.email',em);localStorage.setItem('atPortal.draft',JSON.stringify(draft));sessionStorage.setItem('atPortal.view','book')}catch(e){}
+    say('Verified. Opening your account...','ok');
+    location.href='/portal?confirm=1';
+  }catch(e){say(e.message,'err');$('qcCode').select();b.disabled=false;b.innerHTML=old}}
+$('qcVerify').onclick=verify;
+$('qcCode').addEventListener('input',()=>{const v=$('qcCode').value.replace(/\D/g,'').slice(0,6);$('qcCode').value=v;if(v.length===6)verify()});
+f.addEventListener('submit',e=>{e.preventDefault();if(step===1)next1();else if(step===2)next2();else verify()});
 })();
 
 /* City combobox, Google Maps places and estimate */
@@ -1753,8 +1852,8 @@ const fromI=$('qcFrom'),toI=$('qcTo');
   function open(all){render(all);ul.classList.add('open');inp.setAttribute('aria-expanded','true')}
   function close(){ul.classList.remove('open');inp.setAttribute('aria-expanded','false')}
   function pick(li){
-    if(li.dataset.g!==undefined){const x=g[+li.dataset.g];inp.value=x.full;inp.dataset.pid=x.id}
-    else{inp.value=li.textContent;delete inp.dataset.pid}
+    if(li.dataset.g!==undefined){const x=g[+li.dataset.g];inp.value=x.full;inp.dataset.pid=x.id;inp.dataset.main=x.main;inp.dataset.sec=x.sec}
+    else{inp.value=li.textContent;delete inp.dataset.pid;delete inp.dataset.main;delete inp.dataset.sec}
     close();inp.dispatchEvent(new Event('qc:set',{bubbles:true}))}
   function suggest(){
     clearTimeout(gt);if(ctl)ctl.abort();
@@ -1764,7 +1863,7 @@ const fromI=$('qcFrom'),toI=$('qcTo');
       gAuto(q,mine.signal).then(r=>{if(mine.signal.aborted||inp.value.trim()!==q)return;g=r;if(ul.classList.contains('open'))render(false)})},350)}
   inp.addEventListener('focus',()=>open(true));
   inp.addEventListener('click',()=>open(true));
-  inp.addEventListener('input',()=>{delete inp.dataset.pid;g=[];open(false);suggest()});
+  inp.addEventListener('input',()=>{delete inp.dataset.pid;delete inp.dataset.main;delete inp.dataset.sec;g=[];open(false);suggest()});
   inp.addEventListener('change',()=>inp.dispatchEvent(new Event('qc:set',{bubbles:true})));
   ul.addEventListener('mousedown',e=>{const li=e.target.closest('li');if(!li)return;e.preventDefault();if(li.dataset.use||li.classList.contains('gx')){close();return}pick(li)});
   inp.addEventListener('keydown',e=>{const items=[...ul.querySelectorAll('li:not(.none)')];

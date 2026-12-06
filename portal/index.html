@@ -188,6 +188,9 @@ h2.vh{font:700 32px/1.1 var(--cond);margin:0 0 6px}
 .veh-info span{font-size:14px;color:var(--muted)}
 .veh.cancelled .veh-info{opacity:.75}
 .note-box{border-radius:12px;padding:12px 14px;font-size:15px}
+.draft-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 18px;padding:12px 14px;border-radius:12px;background:var(--ok-bg);color:var(--ink);font-size:15px;border:1px solid var(--ok)}
+.draft-bar[hidden]{display:none}
+.draft-bar b{color:var(--ok)}
 .note-box.bad{background:var(--bad-bg);color:var(--ink)}
 .note-box.bad b{color:var(--bad)}
 .c-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -308,6 +311,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:6px 22px;padding-top:16px;padding-b
 
   <section id="vBook" role="tabpanel" aria-labelledby="tBook" hidden>
     <h2 class="vh">Book a vehicle</h2>
+    <div class="draft-bar" id="draftBar" role="status" hidden><span><b>Almost done.</b> We filled this in from your request. Check the details, then confirm your booking.</span><button type="button" class="btn sm" id="draftNo">Start again</button></div>
     <p class="vsub">Tell us where to load and where it goes. We confirm by email and send the truck number and driver details as soon as a vehicle is placed.</p>
     <form class="bk-form" id="fBook" novalidate>
       <div class="bk-main">
@@ -409,7 +413,7 @@ const store = {
   set(k, v) { try { localStorage.setItem("atPortal." + k, v); } catch (e) {} },
   del(k) { try { localStorage.removeItem("atPortal." + k); } catch (e) {} }
 };
-let token = store.get("token") || "", email = store.get("email") || "", data = null, view = "", viewAuto = true, lastLoad = 0, loading = false, bkFilter = "active", shFilter = "all", resendAt = 0, pendingFocus = "", formTouched = false;
+let draftApplied = false, token = store.get("token") || "", email = store.get("email") || "", data = null, view = "", viewAuto = true, lastLoad = 0, loading = false, bkFilter = "active", shFilter = "all", resendAt = 0, pendingFocus = "", formTouched = false;
 
 function isoDay(off) { const d = new Date(Date.now() + (off || 0) * 86400000); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
 function fDT(ms) { const d = new Date(ms), p = n => String(n).padStart(2, "0"); return d.getDate() + " " + MON[d.getMonth()] + " " + d.getFullYear() + ", " + p(d.getHours()) + ":" + p(d.getMinutes()); }
@@ -522,6 +526,7 @@ function renderAll() {
   const open = ((data && data.bookings) || []).filter(b => ["Requested", "Accepted", "Partly placed", "Placed", "In transit"].includes(b.stage)).length;
   $("nOpen").textContent = open ? String(open) : "";
   fillForm();
+  if (draft && !draftApplied) { draftApplied = true; applyDraft(); }
   renderBookings(); renderShips();
   if (viewAuto) { const has = !!(data && data.bookings); setView(!has || open ? "bookings" : "book", true); if (has) viewAuto = false; }
   else setView(view || "bookings", true);
@@ -540,6 +545,24 @@ document.querySelector(".tabs").addEventListener("keydown", e => {
   const ids = ["tBook", "tBookings", "tShip"], i = ids.indexOf(document.activeElement.id); if (i < 0) return;
   const n = ids[(i + (e.key === "ArrowRight" ? 1 : 2)) % 3]; $(n).focus(); $(n).click();
 });
+
+/* ---------- booking started on the home page ---------- */
+let draft = null;
+function loadDraft() {
+  try { const d = JSON.parse(store.get("draft") || "null"); if (d && d.from && d.to && Date.now() - d.at < 7 * 86400000) return d; } catch (e) {}
+  store.del("draft"); return null;
+}
+function bookLabel() { return draft ? "Confirm booking" : "Book vehicle"; }
+function applyDraft() {
+  if (!draft) { $("draftBar").hidden = true; return; }
+  const d = draft, wt = d.weight === "part" ? "" : String(d.weight || ""), body = d.body === "container" ? "Container body" : "Open body";
+  store.set("cName", d.name || ""); store.set("cMob", d.mobile || "");
+  resetForm({ capacity: wt, material: d.material || "", notes: [body, d.weight === "part" ? "Part load" : ""].filter(Boolean).join(". "),
+    consignors: [{ name: d.from.name, lp: d.from.lp, addr: d.from.addr }], consignees: [{ name: d.to.name, dest: d.to.lp, addr: d.to.addr }] });
+  if (d.date && d.date >= isoDay(0)) $("b_loadDate").value = d.date;
+  syncChips(); renderSlip(); formTouched = true; viewAuto = false; setView("book", true); $("draftBar").hidden = false; $("bBook").textContent = bookLabel();
+}
+$("draftNo").onclick = () => { draft = null; store.del("draft"); formTouched = false; resetForm(); $("draftBar").hidden = true; $("bBook").textContent = bookLabel(); };
 
 /* ---------- booking form ---------- */
 let formReady = false;
@@ -640,10 +663,11 @@ $("fBook").addEventListener("submit", async e => {
   for (const f of fs) { const n = f.querySelector("[data-k=name]"), c = f.querySelector("[data-k=lp]"); if (!n.value.trim()) return bookErr("Enter the company or site where the vehicle loads.", n); if (!c.value.trim()) return bookErr("Enter the city or area of the loading point.", c); }
   for (const f of ts) { const n = f.querySelector("[data-k=name]"), c = f.querySelector("[data-k=dest]"); if (!n.value.trim()) return bookErr("Enter the consignee the material goes to.", n); if (!c.value.trim()) return bookErr("Enter the city or area of the delivery.", c); }
   if (b.contactMob && !mob10(b.contactMob)) return bookErr("Enter a 10-digit mobile number, or leave it empty.", $("b_contactMob"));
-  const btn = $("bBook"); btn.disabled = true; btn.textContent = "Booking…"; $("bookMsg").className = "msg"; $("bookMsg").textContent = "Sending your booking…";
+  const btn = $("bBook"); btn.disabled = true; btn.textContent = draft ? "Confirming…" : "Booking…"; $("bookMsg").className = "msg"; $("bookMsg").textContent = "Sending your booking…";
   try {
     const j = await api("custBook", { b }, 60000);
     store.set("cName", b.contactName); store.set("cMob", b.contactMob);
+    draft = null; store.del("draft"); $("draftBar").hidden = true;
     $("fBook").hidden = true; $("bookDone").hidden = false;
     const no = $("doneNo"); no.textContent = j.booking.no; no.classList.remove("stamp"); void no.offsetWidth; no.classList.add("stamp");
     $("doneText").textContent = "We will send the truck number and driver details " + (j.whatsapp ? "on WhatsApp and " : "") + "by email as soon as a vehicle is placed." + (j.emailed ? " A confirmation email is on its way to " + email + "." : "");
@@ -651,7 +675,7 @@ $("fBook").addEventListener("submit", async e => {
     if (data) { data.bookings = [j.booking].concat(data.bookings || []); renderAll(); }
     loadHome();
   } catch (err) { if (err.code !== "auth") bookErr(err.message); }
-  finally { btn.disabled = false; btn.textContent = "Book vehicle"; }
+  finally { btn.disabled = false; btn.textContent = bookLabel(); }
 });
 $("bSeeBookings").onclick = () => { $("bookDone").hidden = true; $("fBook").hidden = false; resetForm(); setView("bookings"); };
 $("bBookMore").onclick = () => { $("bookDone").hidden = true; $("fBook").hidden = false; resetForm(); window.scrollTo({ top: 0 }); };
@@ -771,8 +795,10 @@ $("bCsv").onclick = () => {
 /* ---------- start ---------- */
 (function start() {
   try { const q = new URLSearchParams(location.search), bk = q.get("booking"); if (bk && /^[A-Za-z0-9-]{3,24}$/.test(bk)) pendingFocus = bk.toUpperCase(); } catch (e) {}
+  draft = loadDraft();
   if (!token) { showSignin(""); return; }
   try { const v = sessionStorage.getItem("atPortal.view"); if (v === "book" || v === "bookings" || v === "ship") { view = v; viewAuto = false; } } catch (e) {}
+  if (draft) { view = "book"; viewAuto = false; }
   if (pendingFocus) { view = "bookings"; viewAuto = false; }
   startApp(false);
 })();
