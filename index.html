@@ -1745,9 +1745,17 @@ window.atBook=function(o){o=o||{};pickVeh=String(o.v||'').slice(0,60);
   if(o.lt==='part')w.value='part';else if(o.w&&[...w.options].some(x=>x.value===String(o.w)))w.value=String(o.w);
   w.dispatchEvent(new Event('change',{bubbles:true}));
   if(o.t){const b=seg.querySelector('.pill[data-t="'+o.t+'"]');if(b)b.click()}
-  const card=$('quote');if(card)card.scrollIntoView({behavior:'smooth',block:'center'});
-  if(step===1)setTimeout(()=>{try{from.focus({preventScroll:true})}catch(e){}},450);
-  card&&card.classList.remove('qc-pulse');void card.offsetWidth;card&&card.classList.add('qc-pulse')}
+  const card=$('quote');if(!card)return;
+  const phone=matchMedia('(max-width:860px)').matches||matchMedia('(pointer:coarse)').matches;
+  if(phone){
+    /* On a phone: jump straight to the top of the card (no smooth scroll, which gets interrupted), and do not open the keyboard, which would push the card out of view */
+    const align=()=>{const t=card.getBoundingClientRect().top;if(Math.abs(t-12)>4)window.scrollTo({top:Math.max(0,window.scrollY+t-12),behavior:'instant'})};
+    align();setTimeout(align,250);setTimeout(align,800);
+  }else{
+    card.scrollIntoView({behavior:'smooth',block:'center'});
+    if(step===1)setTimeout(()=>{try{from.focus({preventScroll:true})}catch(e){}},450);
+  }
+  card.classList.remove('qc-pulse');void card.offsetWidth;card.classList.add('qc-pulse')}
 function bad(el,t){say(t,'err');if(el){el.setAttribute('aria-invalid','true');try{el.focus()}catch(e){}}}
 f.addEventListener('input',e=>{if(e.target.getAttribute&&e.target.getAttribute('aria-invalid'))e.target.removeAttribute('aria-invalid');if(msg.classList.contains('err'))say('')});
 const mob10=v=>{let d=String(v||'').replace(/\D/g,'');if(d.length===12&&d.startsWith('91'))d=d.slice(2);if(d.length===11&&d[0]==='0')d=d.slice(1);return /^[6-9]\d{9}$/.test(d)?d:''};
