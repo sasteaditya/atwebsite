@@ -1727,7 +1727,7 @@ const API="https://script.google.com/macros/s/AKfycbzSpHDJ2-i3b35geMmvIl3z8ZbAuB
 const $=id=>document.getElementById(id);
 const f=$('qcForm');if(!f)return;
 /* Google reCAPTCHA v3: paste the SITE key between the quotes. Empty = the check is off. The secret key goes in the LR Desk script, never here. */
-const RC_SITE = "";
+const RC_SITE = "6Lfi2UAuAAAAANin1NaG7kan-qmaR9_Gv2otRGXy";
 let rcLoaded = false;
 function rcLoad() { if (!RC_SITE || rcLoaded) return; rcLoaded = true; const s = document.createElement("script"); s.src = "https://www.google.com/recaptcha/api.js?render=" + encodeURIComponent(RC_SITE); s.async = true; document.head.appendChild(s); }
 function rcToken(action) {
