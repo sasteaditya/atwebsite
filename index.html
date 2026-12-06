@@ -1745,6 +1745,7 @@ $('qcDate').min=day(0);$('qcDate').value=day(1);
 const titles={1:['Book a vehicle','Where should we load, and where does it go?'],2:['A few details','So we can match the right vehicle.'],3:['Check your email','Enter the code we sent you.']};
 function go(n){step=n;f.querySelectorAll('.qc-step').forEach(x=>{x.hidden=x.dataset.s!=String(n)});
   $('qcTitle').textContent=titles[n][0];$('qcSub').textContent=titles[n][1];say('');
+  if(n===2){from.dispatchEvent(new Event('qc:set',{bubbles:true}))}
   if(n===2)$('qcSumRoute').textContent=(from.dataset.main||from.value.trim())+'  →  '+(to.dataset.main||to.value.trim());$('qcSumRoute').title=from.value.trim()+' to '+to.value.trim();
   const fo={1:from,2:$('qcName'),3:$('qcCode')}[n];setTimeout(()=>{try{fo.focus({preventScroll:n===1})}catch(e){}},30)}
 function say(t,k){msg.textContent=t||'';msg.className='qc-msg'+(k?' '+k:'')}
@@ -1802,7 +1803,8 @@ async function verify(){
   const em=email.value.trim().toLowerCase();
   try{
     const j=await api('custLeadVerify',{email:em,code,name:$('qcName').value.trim(),company:$('qcCo').value.trim(),mobile:mob10($('qcMob').value)});
-    const draft={at:Date.now(),from:place(from),to:place(to),weight:w.value,body,material:$('qcMat').value.trim(),date:$('qcDate').value,name:$('qcName').value.trim(),company:$('qcCo').value.trim(),mobile:mob10($('qcMob').value)};
+    let est=null;try{est=JSON.parse($('qcEst').dataset.est||'null')}catch(e){}
+    const draft={est,at:Date.now(),from:place(from),to:place(to),weight:w.value,body,material:$('qcMat').value.trim(),date:$('qcDate').value,name:$('qcName').value.trim(),company:$('qcCo').value.trim(),mobile:mob10($('qcMob').value)};
     try{localStorage.setItem('atPortal.token',j.token);localStorage.setItem('atPortal.email',em);localStorage.setItem('atPortal.draft',JSON.stringify(draft));sessionStorage.setItem('atPortal.view','book')}catch(e){}
     say('Verified. Opening your account...','ok');
     location.href='/portal?confirm=1';
@@ -1816,8 +1818,10 @@ f.addEventListener('submit',e=>{e.preventDefault();if(step===1)next1();else if(s
 (function(){
 /* Google Maps key: restricted to adityatransport.com and to Places API (New) + Routes API */
 const MAPS_KEY="AIzaSyAffalTNjXPSVz-yNP33xdn1LBqf_ZdIv4";
-/* Estimate settings. rates = rupees per km by load weight (tons) and body type. The estimate shows only when on is true. */
-const EST={on:false,min:0,lo:0.05,hi:0.08,round:500,rates:{}};
+/* Estimate settings. The estimate shows only when on is true and Google returns a road distance. */
+const EST={on:true,lo:0.05,hi:0.08,round:100,minT:3,maxKm:900,
+ /* Rate per ton (rupees, excluding GST) by road distance. below = loads of 3 to 7 tons, above = loads over 7 tons. */
+ slabs:[[10,694,390],[25,898,512],[50,1288,787],[100,1229,833],[200,2035,1600],[300,2199,1717],[400,2020,1810],[500,3260,2355],[600,4500,2900],[700,4700,3000],[800,4700,3850],[900,4700,4700]]};
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let gOK=!!MAPS_KEY,acN=0,rtN=0;
@@ -1878,30 +1882,35 @@ const cache={};let seq=0,tm=0,last='';
 const bodyT=()=>{const b=seg.querySelector('[aria-pressed=true]');return b?b.dataset.t:'open'};
 const keyOf=i=>i.dataset.pid||i.value.trim().toLowerCase();
 const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
-function hide(){box.hidden=true;box.innerHTML='';box.classList.remove('qe-load');last=''}
+function hide(){box.hidden=true;box.innerHTML='';box.classList.remove('qe-load');last='';delete box.dataset.est}
+function msgBox(l,t,d){last='';box.dataset.est=JSON.stringify(d||{msg:t});box.classList.add('qe-load');box.innerHTML='<span class="qe-l">'+l+'</span><span class="qe-s">'+t+'</span>';box.hidden=false}
+function rateFor(km,t){const row=EST.slabs.find(x=>km<x[0]);return row?(t<=7?row[1]:row[2]):0}
 function show(km){
-  const wt=wSel.value,bt=bodyT(),rate=EST.rates[wt]&&EST.rates[wt][bt];
-  if(!rate){hide();return}
-  const amt=Math.max(EST.min||0,km*rate),r=EST.round||500;
-  const lo=Math.floor(amt*(1-EST.lo)/r)*r,hi=Math.ceil(amt*(1+EST.hi)/r)*r;
-  const txt=inr(lo)+' to '+inr(hi),kms=Math.round(km/5)*5||Math.round(km);
-  last='Estimate shown on website: '+txt+' for about '+kms+' km ('+wt+' ton, '+bt+' body).';
+  const t=parseFloat(wSel.value);
+  if(!(t>0)||t<EST.minT){msgBox('Load under '+EST.minT+' tons','We will reply with a rate for this load. Continue and we will send you a quote.');return}
+  const rate=rateFor(km,t);
+  if(!rate||km>=EST.maxKm){msgBox('Long distance','We will reply with a rate for this distance. Continue and we will send you a quote.');return}
+  const amt=rate*t,r=EST.round,lo=Math.floor(amt*(1-EST.lo)/r)*r,hi=Math.ceil(amt*(1+EST.hi)/r)*r;
+  const txt=inr(lo)+' to '+inr(hi),kms=Math.round(km/5)*5||Math.round(km),wt=wSel.value;
+  last='Estimate shown on website (excluding GST): '+txt+' for about '+kms+' km, '+wt+' ton.';
+  box.dataset.est=JSON.stringify({txt:txt,km:kms,wt:wt,at:Date.now()});
   box.classList.remove('qe-load');
-  box.innerHTML='<span class="qe-l">Estimated freight</span><span class="qe-v">'+txt+'</span><span class="qe-s">About '+kms+' km by road &middot; '+esc(wt)+' ton &middot; '+(bt==='container'?'Container':'Open')+' body</span><span class="qe-n">Indicative only. The final rate depends on your load, loading time, tolls and detention. We will confirm it with your quote.</span>';
+  box.innerHTML='<span class="qe-l">Estimated freight, excluding GST</span><span class="qe-v">'+txt+'</span><span class="qe-s">About '+kms+' km by road &middot; '+esc(wt)+' ton</span><span class="qe-n">Indicative only. GST is extra. Extra delivery or pickup within 5 km is &#8377;1,000 per stop. Tolls and detention are confirmed with your booking.</span>';
   box.hidden=false}
 function update(){
   if(!EST.on||!gOK){hide();return}
   const a=fromI.value.trim(),b=toI.value.trim();
   if(a.length<3||b.length<3||a.toLowerCase()===b.toLowerCase()){hide();return}
-  if(wSel.value==='part'){last='';box.classList.add('qe-load');box.innerHTML='<span class="qe-l">Part load</span><span class="qe-s">Part load rates depend on the size of your load. Send the request and we will reply with a rate.</span>';box.hidden=false;return}
+  if(wSel.value==='part'){msgBox('Part load','Part load rates depend on the size of your load. Continue and we will reply with a rate.');return}
+  if(parseFloat(wSel.value)<EST.minT){show(0);return}
   const k=[keyOf(fromI),keyOf(toI)].sort().join('>');
   if(cache[k]!=null){show(cache[k]);return}
   const my=++seq;
+  box.classList.add('qe-load');box.innerHTML='<span class="qe-l">Estimated freight, excluding GST</span><span class="qe-s">Working out the distance...</span>';box.hidden=false;
   gDist(fromI,toI).then(km=>{if(my!==seq)return;if(!km){hide();return}cache[k]=km;show(km)})}
 function later(){clearTimeout(tm);tm=setTimeout(update,400)}
 fromI.addEventListener('qc:set',later);toI.addEventListener('qc:set',later);
 wSel.addEventListener('change',later);
-seg.addEventListener('click',later);
 $('qcSwap').addEventListener('click',later);
 qf.addEventListener('submit',()=>{if(!last)return;const m=document.querySelector('#inquiry [name=message]');if(m)m.value=(m.value?m.value+'\n':'')+last});
 })();

@@ -190,6 +190,10 @@ h2.vh{font:700 32px/1.1 var(--cond);margin:0 0 6px}
 .note-box{border-radius:12px;padding:12px 14px;font-size:15px}
 .draft-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 18px;padding:12px 14px;border-radius:12px;background:var(--ok-bg);color:var(--ink);font-size:15px;border:1px solid var(--ok)}
 .draft-bar[hidden]{display:none}
+.est{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--warn-bg);border:1px solid var(--warn)}
+.est .est-l{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.est b{display:block;margin-top:2px;font-family:var(--cond);font-size:30px;line-height:1.1;color:var(--ink)}
+.est small{display:block;margin-top:6px;font-size:13px;line-height:1.4;color:var(--muted)}
 .draft-bar b{color:var(--ok)}
 .note-box.bad{background:var(--bad-bg);color:var(--ink)}
 .note-box.bad b{color:var(--bad)}
@@ -553,6 +557,15 @@ function loadDraft() {
   store.del("draft"); return null;
 }
 function bookLabel() { return draft ? "Confirm booking" : "Book vehicle"; }
+function curSig() { const f = readStops("from")[0] || {}, t = readStops("to")[0] || {}; return [$("b_capacity").value.trim(), f.name, f.lp, t.name, t.dest].join("|"); }
+// The estimate worked out on the home page. It is hidden as soon as the route or load is changed, because it would no longer fit.
+function estShown() { return !!(draft && draft.est && draft.est.txt && draft.sig && draft.sig === curSig()); }
+function estHTML() {
+  if (!draft || !draft.est || !draft.sig || draft.sig !== curSig()) return "";
+  const e = draft.est;
+  if (e.txt) return `<div class="est"><span class="est-l">Estimated freight, excluding GST</span><b>${esc(e.txt)}</b><small>About ${esc(e.km)} km by road, ${esc(e.wt)} ton. Indicative only. GST is extra. Extra delivery or pickup within 5 km is ₹1,000 per stop. Tolls and detention are confirmed with your booking.</small></div>`;
+  return `<div class="est"><span class="est-l">Rate</span><small>We will reply with the rate after you confirm this booking.</small></div>`;
+}
 function applyDraft() {
   if (!draft) { $("draftBar").hidden = true; return; }
   const d = draft, wt = d.weight === "part" ? "" : String(d.weight || ""), body = d.body === "container" ? "Container body" : "Open body";
@@ -560,7 +573,7 @@ function applyDraft() {
   resetForm({ capacity: wt, material: d.material || "", notes: [body, d.weight === "part" ? "Part load" : ""].filter(Boolean).join(". "),
     consignors: [{ name: d.from.name, lp: d.from.lp, addr: d.from.addr }], consignees: [{ name: d.to.name, dest: d.to.lp, addr: d.to.addr }] });
   if (d.date && d.date >= isoDay(0)) $("b_loadDate").value = d.date;
-  syncChips(); renderSlip(); formTouched = true; viewAuto = false; setView("book", true); $("draftBar").hidden = false; $("bBook").textContent = bookLabel();
+  draft.sig = curSig(); syncChips(); renderSlip(); formTouched = true; viewAuto = false; setView("book", true); $("draftBar").hidden = false; $("bBook").textContent = bookLabel();
 }
 $("draftNo").onclick = () => { draft = null; store.del("draft"); formTouched = false; resetForm(); $("draftBar").hidden = true; $("bBook").textContent = bookLabel(); };
 
@@ -596,7 +609,7 @@ function renderSlip() {
   el.innerHTML = `<h3>Your booking</h3>${from.length && to.length ? routeHTML(from, to) : `<p class="hint">Add the loading point and where it goes.</p>`}
     <dl class="facts"><div><dt>Loading</dt><dd>${d ? esc(fDate(d) + (t ? ", " + t : "")) : none("Choose a date")}</dd></div>
     <div><dt>Vehicle</dt><dd>${vt || cap ? esc((n > 1 ? n + " x " : "") + [vt, cap ? cap + " MT" : ""].filter(Boolean).join(", ")) : none("Choose a vehicle type")}</dd></div>
-    ${mat ? `<div><dt>Material</dt><dd>${esc(mat)}</dd></div>` : ""}</dl>`;
+    ${mat ? `<div><dt>Material</dt><dd>${esc(mat)}</dd></div>` : ""}</dl>${estHTML()}`;
 }
 $("addFrom").onclick = () => { const l = readStops("from"); l.push({}); renderStops("from", l); document.querySelector("#fromList .stop-f:last-child [data-k=name]").focus(); };
 $("addTo").onclick = () => { const l = readStops("to"); l.push({}); renderStops("to", l); document.querySelector("#toList .stop-f:last-child [data-k=name]").focus(); };
@@ -662,6 +675,7 @@ $("fBook").addEventListener("submit", async e => {
   const fs = [...document.querySelectorAll("#fromList .stop-f")], ts = [...document.querySelectorAll("#toList .stop-f")];
   for (const f of fs) { const n = f.querySelector("[data-k=name]"), c = f.querySelector("[data-k=lp]"); if (!n.value.trim()) return bookErr("Enter the company or site where the vehicle loads.", n); if (!c.value.trim()) return bookErr("Enter the city or area of the loading point.", c); }
   for (const f of ts) { const n = f.querySelector("[data-k=name]"), c = f.querySelector("[data-k=dest]"); if (!n.value.trim()) return bookErr("Enter the consignee the material goes to.", n); if (!c.value.trim()) return bookErr("Enter the city or area of the delivery.", c); }
+  if (estShown()) b.notes = (b.notes ? b.notes + "\n" : "") + "Estimate shown on website (excluding GST): " + draft.est.txt + " for about " + draft.est.km + " km, " + draft.est.wt + " ton.";
   if (b.contactMob && !mob10(b.contactMob)) return bookErr("Enter a 10-digit mobile number, or leave it empty.", $("b_contactMob"));
   const btn = $("bBook"); btn.disabled = true; btn.textContent = draft ? "Confirming…" : "Booking…"; $("bookMsg").className = "msg"; $("bookMsg").textContent = "Sending your booking…";
   try {
