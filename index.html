@@ -530,6 +530,8 @@ html[data-theme=dark] .qc-f select option{background:#0b1f3a;color:#e9f1fa}
 .qc-row{display:grid;grid-template-columns:1fr 1.2fr;gap:12px;margin-top:14px;align-items:end}
 .qc-body .seg{display:flex;height:46px;align-items:center}
 .qc-body .seg .pill{flex:1;height:100%;padding:0 10px;font-size:14px}
+.qc-pulse{animation:qcpulse 1.2s ease-out 1}
+@keyframes qcpulse{0%{box-shadow:0 0 0 0 rgba(56,168,232,.7)}100%{box-shadow:0 0 0 22px rgba(56,168,232,0)}}
 .spin{display:inline-block;width:1em;height:1em;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:atspin .7s linear infinite;vertical-align:-.15em;margin-right:8px}
 @keyframes atspin{to{transform:rotate(360deg)}}
 .qc-bar{height:3px;margin-top:12px;border-radius:3px;background:rgba(127,127,127,.2);overflow:hidden}
@@ -1073,7 +1075,7 @@ html[data-theme=dark] .trk-f input{background:#0e2647;border-color:rgba(159,214,
     </div>
     <div class="svc-cta">
       <div><b>Not sure which fits your load?</b><span>Tell us the material, weight and route. We will suggest the right vehicle and quote.</span></div>
-      <button type="button" class="btn btn-primary open-inq">Tell us your requirement &rarr;</button>
+      <button type="button" class="btn btn-primary open-inq">Book a vehicle &rarr;</button>
     </div>
   </div>
 </section>
@@ -1156,7 +1158,7 @@ html[data-theme=dark] .trk-f input{background:#0e2647;border-color:rgba(159,214,
       </div>
       <div class="loc-card loc-more">
         <div><b>And more across India</b><p>Don't see your city? Tell us the route and we'll plan it.</p></div>
-        <button type="button" class="open-inq">Send an Inquiry &rarr;</button>
+        <button type="button" class="open-inq">Book a vehicle &rarr;</button>
       </div>
     </div>
     </div>
@@ -1178,9 +1180,9 @@ html[data-theme=dark] .trk-f input{background:#0e2647;border-color:rgba(159,214,
     <div class="fleet-grid" id="fleetGrid" aria-live="polite"></div>
     <div class="part-card">
       <div><b>Part load?</b><p>No need to book a full truck. Tell us your material, weight and route, and we will quote for a part load.</p></div>
-      <button class="btn btn-primary open-inq" type="button" data-lt="part">Send Inquiry for Part Load</button>
+      <button class="btn btn-primary open-inq" type="button" data-lt="part">Book a part load</button>
     </div>
-    <p class="fleet-note">Need a trailer or something not listed? <button type="button" class="open-inq">Send us your requirement &rarr;</button></p>
+    <p class="fleet-note">Need a trailer or something not listed? <button type="button" class="open-inq">Book a vehicle &rarr;</button></p>
   </div>
 </section>
 
@@ -1299,7 +1301,7 @@ html[data-theme=dark] .trk-f input{background:#0e2647;border-color:rgba(159,214,
     <div class="ft-brand">
       <a href="#home" class="ft-logo"><img src="images/logo-light.png" alt="Aditya Transport"></a>
       <p>Industrial transport across India since 2008. Steel, pipes and heavy loads, plant gate to plant gate, with an LR on every trip.</p>
-      <button type="button" class="open-inq ft-btn">Get a quote &rarr;</button>
+      <button type="button" class="open-inq ft-btn">Book a vehicle &rarr;</button>
     </div>
     <nav class="ft-col" aria-label="Explore">
       <h4>Explore</h4>
@@ -1656,7 +1658,7 @@ function renderFleet(){
   document.querySelectorAll("#tSeg .pill").forEach(b => b.setAttribute("aria-pressed", b.dataset.t===curT));
   const list = FLEET[curT][curW] || [];
   if(!list.length){
-    grid.innerHTML = '<div class="v-empty"><b>Available on request</b>We arrange '+curT+' body vehicles for '+curW+' ton loads on demand. Send us your requirement and we will confirm the best vehicle.<br><button class="v-btn open-inq" type="button" data-w="'+curW+'" data-t="'+curT+'">Send an Inquiry &rarr;</button></div>';
+    grid.innerHTML = '<div class="v-empty"><b>Available on request</b>We arrange '+curT+' body vehicles for '+curW+' ton loads on demand. Send us your requirement and we will confirm the best vehicle.<br><button class="v-btn open-inq" type="button" data-w="'+curW+'" data-t="'+curT+'">Book a vehicle &rarr;</button></div>';
   }else{
     grid.innerHTML = list.map((v,i) => {
       const kind = v[2] || (curT==="container" ? "container" : "open");
@@ -1664,7 +1666,7 @@ function renderFleet(){
         +'<div class="v-size">'+v[1]+'<small>ft</small></div>'
         +'<div class="v-name">'+v[0]+'</div>'
         +'<div class="v-tag">'+(curT==="container"?"Container":"Open")+' body &middot; suits '+curW+' ton</div>'
-        +'<button class="v-btn open-inq" type="button" data-w="'+curW+'" data-t="'+curT+'" data-v="'+vLabel(v)+'">Get a quote &rarr;</button></div>';
+        +'<button class="v-btn open-inq" type="button" data-w="'+curW+'" data-t="'+curT+'" data-v="'+vLabel(v)+'">Book this vehicle &rarr;</button></div>';
     }).join("");
   }
   bindInquiry();
@@ -1708,7 +1710,7 @@ function openInquiry(opts){
 }
 function bindInquiry(){
   document.querySelectorAll("#openInquiry, .open-inq").forEach(b => {
-    b.onclick = () => openInquiry({w:b.dataset.w, t:b.dataset.t, v:b.dataset.v, lt:b.dataset.lt});
+    b.onclick = () => { const o = {w:b.dataset.w, t:b.dataset.t, v:b.dataset.v, lt:b.dataset.lt}; if (window.atBook) window.atBook(o); else openInquiry(o); };
   });
 }
 bindInquiry();
@@ -1737,6 +1739,14 @@ function go(n){step=n;f.querySelectorAll('.qc-step').forEach(x=>{x.hidden=x.data
   if(n===2)$('qcSumRoute').textContent=(from.dataset.main||from.value.trim())+'  →  '+(to.dataset.main||to.value.trim());$('qcSumRoute').title=from.value.trim()+' to '+to.value.trim();
   const fo={1:from,2:$('qcName'),3:$('qcCode')}[n];setTimeout(()=>{try{fo.focus({preventScroll:n===1})}catch(e){}},30)}
 function say(t,k){msg.textContent=t||'';msg.className='qc-msg'+(k?' '+k:'')}
+/* Every "Get a quote" / "Send inquiry" button on the page lands here: it fills the weight and body type, then takes the visitor to the booking card at the top */
+window.atBook=function(o){o=o||{};
+  if(o.lt==='part')w.value='part';else if(o.w&&[...w.options].some(x=>x.value===String(o.w)))w.value=String(o.w);
+  w.dispatchEvent(new Event('change',{bubbles:true}));
+  if(o.t){const b=seg.querySelector('.pill[data-t="'+o.t+'"]');if(b)b.click()}
+  const card=$('quote');if(card)card.scrollIntoView({behavior:'smooth',block:'center'});
+  if(step===1)setTimeout(()=>{try{from.focus({preventScroll:true})}catch(e){}},450);
+  card&&card.classList.remove('qc-pulse');void card.offsetWidth;card&&card.classList.add('qc-pulse')}
 function bad(el,t){say(t,'err');if(el){el.setAttribute('aria-invalid','true');try{el.focus()}catch(e){}}}
 f.addEventListener('input',e=>{if(e.target.getAttribute&&e.target.getAttribute('aria-invalid'))e.target.removeAttribute('aria-invalid');if(msg.classList.contains('err'))say('')});
 const mob10=v=>{let d=String(v||'').replace(/\D/g,'');if(d.length===12&&d.startsWith('91'))d=d.slice(2);if(d.length===11&&d[0]==='0')d=d.slice(1);return /^[6-9]\d{9}$/.test(d)?d:''};
