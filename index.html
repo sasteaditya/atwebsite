@@ -523,6 +523,7 @@ html[data-theme=dark] .qc-badge{color:#3ddc84}
 .qc-route{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);gap:8px;align-items:end}
 .qc-f input,.qc-f select{width:100%;min-width:0;height:46px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.75);color:var(--ink);padding:0 12px;font:500 15px "IBM Plex Sans",system-ui,sans-serif;outline:none;transition:border-color .2s,box-shadow .2s}
 html[data-theme=dark] .qc-f input,html[data-theme=dark] .qc-f select{background:rgba(11,31,58,.65)}
+.qc-f select:has(option[value=""]:checked){color:var(--muted)}
 .qc-f select{-webkit-appearance:none;appearance:none;padding-right:42px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9' fill='none' stroke='%2314233a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 7 7l5.5-5.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 18px center;background-size:14px 9px}
 html[data-theme=dark] .qc-f select{background-repeat:no-repeat;background-position:right 18px center;background-size:14px 9px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9' fill='none' stroke='%23e9f1fa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 7 7l5.5-5.5'/%3E%3C/svg%3E")}
 html[data-theme=dark] .qc-f select option{background:#0b1f3a;color:#e9f1fa}
@@ -1741,8 +1742,8 @@ function rcToken(action) {
 }
 
 const w=$('qcW'),from=$('qcFrom'),to=$('qcTo'),seg=$('qcBody'),msg=$('qcMsg'),email=$('qcEmail');
-w.innerHTML=["1","4.5","7","10","12","15","18","25"].map(x=>'<option value="'+x+'">'+x+' ton (full load)</option>').join('')+'<option value="part">Part load</option>';
-w.value="12";let body="open",step=1,resendAt=0,rt=0,verifiedFor="";
+w.innerHTML='<option value="" disabled selected hidden>Select the weight</option>'+["1","4.5","7","10","12","15","18","25"].map(x=>'<option value="'+x+'">'+x+' ton (full load)</option>').join('')+'<option value="part">Part load</option>';
+w.value="";let body="open",step=1,resendAt=0,rt=0,verifiedFor="";
 seg.querySelectorAll('.pill').forEach(b=>b.onclick=()=>{body=b.dataset.t;seg.querySelectorAll('.pill').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 $('qcSwap').onclick=()=>{const t=from.value,p=from.dataset.pid,m=from.dataset.main,s=from.dataset.sec;
   from.value=to.value;set(from,to.dataset.pid,to.dataset.main,to.dataset.sec);to.value=t;set(to,p,m,s)};
@@ -1817,6 +1818,7 @@ async function sendCode(again){
   finally{busy(false);if(!again){b.disabled=false;b.innerHTML=old}}}
 function next2(){
   const nm=$('qcName').value.trim(),em=email.value.trim();
+  if(!w.value)return bad(w,'Select the load weight.');
   if(nm.length<2)return bad($('qcName'),'Enter your name.');
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return bad(email,'Enter your email, like name@company.com.');
   if(!mob10($('qcMob').value))return bad($('qcMob'),'Enter a 10-digit mobile number.');
@@ -1929,7 +1931,7 @@ function show(km){
 function update(){
   if(!EST.on||!gOK){hide();return}
   const a=fromI.value.trim(),b=toI.value.trim();
-  if(a.length<3||b.length<3||a.toLowerCase()===b.toLowerCase()){hide();return}
+  if(a.length<3||b.length<3||a.toLowerCase()===b.toLowerCase()||!wSel.value){hide();return}
   if(wSel.value==='part'){msgBox('Part load','Part load rates depend on the size of your load. Continue and we will reply with a rate.');return}
   if(parseFloat(wSel.value)<EST.minT){show(0);return}
   const k=[keyOf(fromI),keyOf(toI)].sort().join('>');
