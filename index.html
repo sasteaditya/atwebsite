@@ -1739,7 +1739,7 @@ function rcToken(action) {
 }
 
 const w=$('qcW'),from=$('qcFrom'),to=$('qcTo'),seg=$('qcBody'),msg=$('qcMsg'),email=$('qcEmail');
-w.innerHTML=WEIGHTS.map(x=>'<option value="'+x+'">'+x+' ton (full load)</option>').join('')+'<option value="part">Part load</option>';
+w.innerHTML=["1","4.5","7","10","12","15","18","25"].map(x=>'<option value="'+x+'">'+x+' ton (full load)</option>').join('')+'<option value="part">Part load</option>';
 w.value="12";let body="open",step=1,resendAt=0,rt=0,verifiedFor="";
 seg.querySelectorAll('.pill').forEach(b=>b.onclick=()=>{body=b.dataset.t;seg.querySelectorAll('.pill').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 $('qcSwap').onclick=()=>{const t=from.value,p=from.dataset.pid,m=from.dataset.main,s=from.dataset.sec;
