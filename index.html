@@ -524,6 +524,7 @@ html[data-theme=dark] .qc-badge{color:#3ddc84}
 .qc-f input,.qc-f select{width:100%;min-width:0;height:46px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.75);color:var(--ink);padding:0 12px;font:500 15px "IBM Plex Sans",system-ui,sans-serif;outline:none;transition:border-color .2s,box-shadow .2s}
 html[data-theme=dark] .qc-f input,html[data-theme=dark] .qc-f select{background:rgba(11,31,58,.65)}
 .qc-f select:has(option[value=""]:checked){color:var(--muted)}
+.qc-f input[aria-invalid=true],.qc-f select[aria-invalid=true]{border-color:#d64545;box-shadow:0 0 0 3px rgba(214,69,69,.2)}
 .qc-f select{-webkit-appearance:none;appearance:none;padding-right:42px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9' fill='none' stroke='%2314233a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 7 7l5.5-5.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 18px center;background-size:14px 9px}
 html[data-theme=dark] .qc-f select{background-repeat:no-repeat;background-position:right 18px center;background-size:14px 9px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9' fill='none' stroke='%23e9f1fa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 7 7l5.5-5.5'/%3E%3C/svg%3E")}
 html[data-theme=dark] .qc-f select option{background:#0b1f3a;color:#e9f1fa}
@@ -991,7 +992,7 @@ html[data-theme=dark] .trk-f input{background:#0e2647;border-color:rgba(159,214,
         <div class="qc-step" data-s="2" hidden>
           <div class="qc-sum"><span id="qcSumRoute"></span><button type="button" class="qc-link" id="qcEdit">Change</button></div>
           <div class="qc-row">
-            <label><small>Load weight</small><select id="qcW"></select></label>
+            <label><small>Load weight (required)</small><select id="qcW" required aria-required="true"></select></label>
             <div class="qc-body"><small>Body type</small><div class="seg" id="qcBody"><button type="button" class="pill" data-t="open" aria-pressed="true">Open</button><button type="button" class="pill" data-t="container" aria-pressed="false">Container</button></div></div>
           </div>
           <div class="qc-row qc-row2">
