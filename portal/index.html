@@ -857,7 +857,7 @@ function payBox(b) {
   if (p.state !== "due" || (data && data.account && data.account.credit)) return "";
   const v = savedBill(), co = (data && data.account && data.account.company) || "";
   return `<div class="pay-box" id="pay-${no}">
-    <div class="pay-h"><div><b>Pay ${INR(p.total)} to confirm loading</b><span>Freight ${INR(p.freight)} + GST ${p.gst}% ${INR(p.gstAmt)}. Your GST invoice is emailed after payment.</span></div>
+    <div class="pay-h"><div><b>Pay ${INR(p.total)} to confirm loading</b><span>Fixed freight ${INR(p.freight)} (the average of the estimate shown at booking) + GST ${p.gst}% ${INR(p.gstAmt)}. Your GST invoice is emailed after payment.</span></div>
       <button type="button" class="btn primary" data-payopen="${no}">Pay now</button></div>
     <div class="pay-form" data-payform="${no}" hidden>
       <p class="pay-sec">Billing details to print on the GST invoice</p>
