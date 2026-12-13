@@ -412,7 +412,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:6px 22px;padding-top:16px;padding-b
       <h3>Booking received</h3>
       <div class="done-no" id="doneNo"></div>
       <p id="doneText"></p>
-      <div class="btns"><button type="button" class="btn primary" id="bSeeBookings">View my bookings</button><button type="button" class="btn" id="bBookMore">Book another vehicle</button></div>
+      <div class="btns"><button type="button" class="btn primary" id="bPayNow" hidden>Pay now</button><button type="button" class="btn" id="bSeeBookings">View my bookings</button><button type="button" class="btn" id="bBookMore">Book another vehicle</button></div>
     </div>
   </section>
 
@@ -828,12 +828,16 @@ $("fBook").addEventListener("submit", async e => {
     $("fBook").hidden = true; $("bookDone").hidden = false;
     const no = $("doneNo"); no.textContent = j.booking.no; no.classList.remove("stamp"); void no.offsetWidth; no.classList.add("stamp");
     $("doneText").textContent = "We will send the truck number and driver details " + (j.whatsapp ? "on WhatsApp and " : "") + "by email as soon as a vehicle is placed." + (j.emailed ? " A confirmation email is on its way to " + email + "." : "");
+    const pay = j.booking.pay || {}, canPay = pay.state === "due" && !(data && data.account && data.account.credit), pb = $("bPayNow");
+    pb.hidden = !canPay; pb.dataset.no = j.booking.no; pb.textContent = canPay ? "Pay " + INR(pay.total) + " now" : "Pay now";
+    if (canPay) $("doneText").textContent += " You can pay " + INR(pay.total) + " (freight + GST) now, or after we confirm your booking. We send the vehicle to the loading point only after payment.";
     $("bookDone").focus();
     if (data) { data.bookings = [j.booking].concat(data.bookings || []); renderAll(); }
     loadHome();
   } catch (err) { if (err.code !== "auth") bookErr(err.message); }
   finally { timers.forEach(clearTimeout); const br = document.getElementById("bookBar"); if (br) br.remove(); btn.disabled = false; btn.textContent = bookLabel(); }
 });
+$("bPayNow").onclick = () => { const no = $("bPayNow").dataset.no; $("bookDone").hidden = true; $("fBook").hidden = false; resetForm(); pendingFocus = no; bkFilter = "all"; setView("bookings"); renderBookings(); };
 $("bSeeBookings").onclick = () => { $("bookDone").hidden = true; $("fBook").hidden = false; resetForm(); setView("bookings"); };
 $("bBookMore").onclick = () => { $("bookDone").hidden = true; $("fBook").hidden = false; resetForm(); window.scrollTo({ top: 0 }); };
 
@@ -938,8 +942,10 @@ function renderBookings() {
   const list = bkFilter === "all" ? all : all.filter(b => act.includes(b.stage));
   document.querySelectorAll("#bkFilters [data-f]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.f === bkFilter)));
   if (!data || !data.bookings) { $("bkList").innerHTML = `<div class="empty">Loading your bookings…</div>`; return; }
+  const openPay = {}; document.querySelectorAll("[data-payform]:not([hidden])").forEach(fm => { const v = {}; fm.querySelectorAll("[data-pf]").forEach(i => { v[i.dataset.pf] = i.value; }); openPay[fm.dataset.payform] = v; });
   $("bkList").innerHTML = list.length ? list.map(bookingCard).join("")
     : `<div class="empty"><b>${all.length ? "No active bookings" : "No bookings yet"}</b>${all.length ? "Your earlier bookings are under All bookings." : "Book your first vehicle. It takes about a minute."}<br><button type="button" class="btn primary" data-goto="book">Book a vehicle</button></div>`;
+  Object.keys(openPay).forEach(no => { const fm = document.querySelector(`[data-payform="${CSS.escape(no)}"]`); if (!fm) return; fm.hidden = false; const ob = document.querySelector(`[data-payopen="${CSS.escape(no)}"]`); if (ob) ob.hidden = true; fm.querySelectorAll("[data-pf]").forEach(i => { if (openPay[no][i.dataset.pf] != null) i.value = openPay[no][i.dataset.pf]; }); });
   if (pendingFocus) { const el = document.getElementById("bk-" + pendingFocus); if (el) { el.classList.add("hl"); el.scrollIntoView({ block: "center" }); setTimeout(() => el.classList.remove("hl"), 2500); const po = el.querySelector("[data-payopen]"); if (po) po.click(); } pendingFocus = ""; }
 }
 $("bkFilters").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (b) { bkFilter = b.dataset.f; renderBookings(); } });
