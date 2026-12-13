@@ -230,6 +230,7 @@ h2.vh{font:700 32px/1.1 var(--cond);margin:0 0 6px}
 .pay-bar{height:3px;border-radius:3px;background:var(--line);overflow:hidden}
 .pay-bar i{display:block;height:100%;width:40%;background:var(--blue);border-radius:3px;animation:atbar 1.2s ease-in-out infinite}
 .pay-box.must{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 9%,var(--card))}
+.pay-call{margin:10px 0 0;font-size:14px}
 .pay-h .pay-warn{color:var(--ink);font-weight:600}
 .note-box.bad b{color:var(--bad)}
 .c-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -415,6 +416,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:6px 22px;padding-top:16px;padding-b
       <div class="done-no" id="doneNo"></div>
       <p id="doneText"></p>
       <div class="btns"><button type="button" class="btn primary" id="bPayNow" hidden>Pay now</button><button type="button" class="btn" id="bSeeBookings">View my bookings</button><button type="button" class="btn" id="bBookMore">Book another vehicle</button></div>
+      <p class="hint pay-call" id="bPayCall" hidden>Any issue with the pricing? Call us at <a href="tel:+918007500060">8007500060</a></p>
     </div>
   </section>
 
@@ -831,7 +833,7 @@ $("fBook").addEventListener("submit", async e => {
     const no = $("doneNo"); no.textContent = j.booking.no; no.classList.remove("stamp"); void no.offsetWidth; no.classList.add("stamp");
     $("doneText").textContent = "We will send the truck number and driver details " + (j.whatsapp ? "on WhatsApp and " : "") + "by email as soon as a vehicle is placed." + (j.emailed ? " A confirmation email is on its way to " + email + "." : "");
     const pay = j.booking.pay || {}, canPay = pay.state === "due" && !(data && data.account && data.account.credit), pb = $("bPayNow");
-    pb.hidden = !canPay; pb.dataset.no = j.booking.no; pb.textContent = canPay ? "Pay " + INR(pay.total) + " now" : "Pay now";
+    pb.hidden = !canPay; $("bPayCall").hidden = !canPay; pb.dataset.no = j.booking.no; pb.textContent = canPay ? "Pay " + INR(pay.total) + " now" : "Pay now";
     if (canPay) $("doneText").textContent += " You can pay " + INR(pay.total) + " (freight + GST) now, or after we confirm your booking. We send the vehicle to the loading point only after payment.";
     $("bookDone").focus();
     if (data) { data.bookings = [j.booking].concat(data.bookings || []); renderAll(); }
@@ -867,6 +869,7 @@ function payBox(b) {
   return `<div class="pay-box${conf ? " must" : ""}" id="pay-${no}">
     <div class="pay-h"><div><b>${conf ? `Pay ${INR(p.total)} to send your vehicle` : `Pay ${INR(p.total)} now`}</b>${conf ? `<span class="pay-warn">Your booking is confirmed. We send the vehicle to the loading point as soon as we receive your payment.</span>` : `<span class="pay-warn">You can pay now. Once we confirm your booking, payment is needed before we send the vehicle.</span>`}<span>Fixed freight ${INR(p.freight)} (the average of the estimate shown at booking) + GST ${p.gst}% ${INR(p.gstAmt)}. Your GST invoice is emailed after your trip is delivered.</span></div>
       <button type="button" class="btn primary" data-payopen="${no}">Pay now</button></div>
+    <p class="hint pay-call">Any issue with the pricing? Call us at <a href="tel:+91${OFFICE.phone}">${OFFICE.phone}</a></p>
     <div class="pay-form" data-payform="${no}" hidden>
       <p class="pay-sec">Billing details to print on the GST invoice</p>
       <label class="fld"><span>Company name</span><input data-pf="billName" maxlength="120" value="${esc(v.billName || co)}"></label>
