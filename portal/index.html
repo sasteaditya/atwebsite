@@ -227,6 +227,8 @@ h2.vh{font:700 32px/1.1 var(--cond);margin:0 0 6px}
 .pay-form{display:flex;flex-direction:column;gap:12px}
 .pay-form[hidden]{display:none}
 .pay-sec{font-size:13px;color:var(--muted);margin:0}
+.pay-box.must{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 9%,var(--card))}
+.pay-h .pay-warn{color:var(--ink);font-weight:600}
 .note-box.bad b{color:var(--bad)}
 .c-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .cancel-box{display:flex;flex-direction:column;gap:10px;border:1.5px solid color-mix(in srgb,var(--bad) 35%,var(--line));border-radius:12px;padding:14px}
@@ -855,9 +857,9 @@ function payBox(b) {
   if (p.state === "paid") return `<div class="note-box ok"><b>Paid ${INR(p.total)}.</b> ${p.invoice ? `GST invoice ${esc(p.invoice)} has been emailed to you.` : "Your GST invoice will be emailed to you shortly."}</div>`;
   if (p.state === "refunded") return `<div class="note-box ok"><b>Refunded ${INR(p.refund || p.total)}.</b> It reaches your original payment method within 7 to 10 business days.</div>`;
   if (p.state !== "due" || (data && data.account && data.account.credit)) return "";
-  const v = savedBill(), co = (data && data.account && data.account.company) || "";
-  return `<div class="pay-box" id="pay-${no}">
-    <div class="pay-h"><div><b>Pay ${INR(p.total)} to confirm loading</b><span>Fixed freight ${INR(p.freight)} (the average of the estimate shown at booking) + GST ${p.gst}% ${INR(p.gstAmt)}. Your GST invoice is emailed after payment.</span></div>
+  const v = savedBill(), co = (data && data.account && data.account.company) || "", conf = b.status === "Accepted" || b.status === "Partly placed";
+  return `<div class="pay-box${conf ? " must" : ""}" id="pay-${no}">
+    <div class="pay-h"><div><b>${conf ? `Pay ${INR(p.total)} to send your vehicle` : `Pay ${INR(p.total)} now`}</b>${conf ? `<span class="pay-warn">Your booking is confirmed. We send the vehicle to the loading point as soon as we receive your payment.</span>` : `<span class="pay-warn">You can pay now. Once we confirm your booking, payment is needed before we send the vehicle.</span>`}<span>Fixed freight ${INR(p.freight)} (the average of the estimate shown at booking) + GST ${p.gst}% ${INR(p.gstAmt)}. Your GST invoice is emailed after payment.</span></div>
       <button type="button" class="btn primary" data-payopen="${no}">Pay now</button></div>
     <div class="pay-form" data-payform="${no}" hidden>
       <p class="pay-sec">Billing details to print on the GST invoice</p>
@@ -938,7 +940,7 @@ function renderBookings() {
   if (!data || !data.bookings) { $("bkList").innerHTML = `<div class="empty">Loading your bookings…</div>`; return; }
   $("bkList").innerHTML = list.length ? list.map(bookingCard).join("")
     : `<div class="empty"><b>${all.length ? "No active bookings" : "No bookings yet"}</b>${all.length ? "Your earlier bookings are under All bookings." : "Book your first vehicle. It takes about a minute."}<br><button type="button" class="btn primary" data-goto="book">Book a vehicle</button></div>`;
-  if (pendingFocus) { const el = document.getElementById("bk-" + pendingFocus); if (el) { el.classList.add("hl"); el.scrollIntoView({ block: "center" }); setTimeout(() => el.classList.remove("hl"), 2500); } pendingFocus = ""; }
+  if (pendingFocus) { const el = document.getElementById("bk-" + pendingFocus); if (el) { el.classList.add("hl"); el.scrollIntoView({ block: "center" }); setTimeout(() => el.classList.remove("hl"), 2500); const po = el.querySelector("[data-payopen]"); if (po) po.click(); } pendingFocus = ""; }
 }
 $("bkFilters").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (b) { bkFilter = b.dataset.f; renderBookings(); } });
 $("vBookings").addEventListener("click", async e => {
