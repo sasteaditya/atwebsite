@@ -227,6 +227,8 @@ h2.vh{font:700 32px/1.1 var(--cond);margin:0 0 6px}
 .pay-form{display:flex;flex-direction:column;gap:12px}
 .pay-form[hidden]{display:none}
 .pay-sec{font-size:13px;color:var(--muted);margin:0}
+.pay-bar{height:3px;border-radius:3px;background:var(--line);overflow:hidden}
+.pay-bar i{display:block;height:100%;width:40%;background:var(--blue);border-radius:3px;animation:atbar 1.2s ease-in-out infinite}
 .pay-box.must{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 9%,var(--card))}
 .pay-h .pay-warn{color:var(--ink);font-weight:600}
 .note-box.bad b{color:var(--bad)}
@@ -895,17 +897,25 @@ async function startPay(no, btn) {
   if (!/^\d{6}$/.test(bill.pin)) return fail("Enter the 6-digit PIN code.");
   if (!gstin && !bill.state) return fail("Select the state.");
   msg.textContent = ""; try { localStorage.setItem("atPortal.bill", JSON.stringify(bill)); } catch (e) {}
-  const label = btn.textContent; btn.disabled = true; btn.textContent = "Starting payment…";
+  const label = btn.textContent; btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Starting payment…';
   const reset = () => { btn.disabled = false; btn.textContent = label; };
   try {
     const [o] = await Promise.all([api("custPayOrder", Object.assign({ no }, bill), 45000), loadRzp()]);
     const rz = new window.Razorpay({ key: o.keyId, amount: o.amount, currency: o.currency, name: o.name, description: o.description, order_id: o.orderId, prefill: o.prefill, theme: { color: "#2B6CB0" },
       modal: { ondismiss: reset },
       handler: async resp => {
-        btn.textContent = "Confirming payment…";
-        try { await api("custPayVerify", { no, orderId: resp.razorpay_order_id, payId: resp.razorpay_payment_id, signature: resp.razorpay_signature }, 60000); toast("Payment received. Your GST invoice will be emailed to you."); }
-        catch (err) { toast(err.message); }
-        await loadHome();
+        btn.innerHTML = '<span class="spin"></span> Confirming payment…'; msg.className = "msg"; msg.textContent = "Confirming your payment with Razorpay…";
+        let bar = box.querySelector(".pay-bar"); if (!bar) { bar = document.createElement("div"); bar.className = "pay-bar"; bar.innerHTML = "<i></i>"; msg.after(bar); }
+        const nb = box.querySelector(`[data-payno="${CSS.escape(no)}"]`); if (nb) nb.disabled = true;
+        const timers = [[4000, "Still confirming. Please do not close this page…"], [12000, "This is taking a little longer. Your money is safe, please keep this page open…"]].map(([t, m]) => setTimeout(() => { msg.textContent = m; }, t));
+        try {
+          await api("custPayVerify", { no, orderId: resp.razorpay_order_id, payId: resp.razorpay_payment_id, signature: resp.razorpay_signature, defer: true }, 60000);
+          const bk = ((data && data.bookings) || []).find(x => x.no === no); if (bk) bk.pay = Object.assign({}, bk.pay, { state: "paid" });
+          toast("Payment received. Your GST invoice will be emailed to you shortly.");
+          renderBookings();
+          api("custPayFinish", { no }, 90000).catch(() => {}).then(() => loadHome());   // invoice and messages are prepared in the background
+        } catch (err) { toast(err.message); await loadHome(); }
+        finally { timers.forEach(clearTimeout); }
       } });
     rz.on("payment.failed", r => { fail((r && r.error && r.error.description) || "The payment did not go through. You can try again."); reset(); });
     rz.open();
