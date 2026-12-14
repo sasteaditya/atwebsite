@@ -583,6 +583,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && to
 
 function renderAll() {
   const a = (data && data.account) || {};
+  try { localStorage.setItem("atPortal.profile", JSON.stringify({ email: String(a.email || email || "").toLowerCase(), name: a.name || "", company: a.company || "", mobile: String(a.mobile || "").replace(/\D/g, "").slice(-10) })); } catch (e) {}
   $("whoCo").textContent = a.company || ""; $("whoEmail").textContent = a.email || email;
   const open = ((data && data.bookings) || []).filter(b => ["Requested", "Accepted", "Partly placed", "Placed", "In transit"].includes(b.stage)).length;
   $("nOpen").textContent = open ? String(open) : "";

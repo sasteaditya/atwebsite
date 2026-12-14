@@ -1754,8 +1754,12 @@ function set(i,p,m,s){['pid','main','sec'].forEach((k,n)=>{const v=[p,m,s][n];if
 const day=n=>{const d=new Date(Date.now()+n*864e5);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 $('qcDate').min=day(0);$('qcDate').value=day(1);
 const titles={1:['Book a vehicle','Enter your details and continue to check your estimated freight rate.'],2:['A few details','Verify your email to see your estimated freight rate.'],3:['Check your email','Enter the code we sent you.']};
+function signedIn(){try{const t=localStorage.getItem('atPortal.token')||'',se=(localStorage.getItem('atPortal.email')||'').toLowerCase();return !!(t&&se&&se===email.value.trim().toLowerCase())}catch(e){return false}}
+function stepLabels(){if(step!==2)return;const si=signedIn(),b=$('qcNext2');
+  $('qcSub').textContent=si?'You are signed in. Continue to confirm your booking.':titles[2][1];
+  if(!b.disabled)b.innerHTML=(si?'Continue to booking':'Verify email and continue')+' <span aria-hidden="true">&rarr;</span>'}
 function go(n){step=n;f.querySelectorAll('.qc-step').forEach(x=>{x.hidden=x.dataset.s!=String(n)});
-  $('qcTitle').textContent=titles[n][0];$('qcSub').textContent=titles[n][1];say('');
+  $('qcTitle').textContent=titles[n][0];$('qcSub').textContent=titles[n][1];say('');stepLabels();
   if(n===2){from.dispatchEvent(new Event('qc:set',{bubbles:true}))}
   if(n===2)$('qcSumRoute').textContent=(from.dataset.main||from.value.trim())+'  →  '+(to.dataset.main||to.value.trim());$('qcSumRoute').title=from.value.trim()+' to '+to.value.trim();
   const fo={1:from,2:$('qcName'),3:$('qcCode')}[n];setTimeout(()=>{try{fo.focus({preventScroll:n===1})}catch(e){}},30)}
@@ -1829,6 +1833,7 @@ function next2(){
   const b2=$('qcNext2'),old2=b2.innerHTML;b2.disabled=true;b2.innerHTML='<span class="spin"></span>Please wait...';
   trySession().then(ok=>{if(!ok){b2.disabled=false;b2.innerHTML=old2;sendCode(false)}})}
 // Already signed in on this device with the same email: no code needed, go straight to the portal
+email.addEventListener('input',stepLabels);
 async function trySession(){
   let t='',se='';try{t=localStorage.getItem('atPortal.token')||'';se=(localStorage.getItem('atPortal.email')||'').toLowerCase()}catch(e){}
   if(!t||!se||se!==email.value.trim().toLowerCase())return false;
@@ -1844,6 +1849,15 @@ function mkDraft(){
   return {est,at:Date.now(),from:place(from),to:place(to),weight:w.value,body,vehicle:pickVeh,material:$('qcMat').value.trim(),date:$('qcDate').value,name:$('qcName').value.trim(),company:$('qcCo').value.trim(),mobile:mob10($('qcMob').value)}}
 // Signed in already: fill the email for the visitor
 try{const se=localStorage.getItem('atPortal.email');if(se&&localStorage.getItem('atPortal.token')&&!email.value)email.value=se}catch(e){}
+// Signed in already: also fill name, company and mobile (saved by the portal, or fetched once)
+(function(){
+  const fill=pf=>{if(!pf)return;const set=(el,v)=>{if(el&&v&&!el.value)el.value=v};set($('qcName'),pf.name);set($('qcCo'),pf.company);set($('qcMob'),pf.mobile)};
+  let t='',se='',pf=null;try{t=localStorage.getItem('atPortal.token')||'';se=localStorage.getItem('atPortal.email')||'';pf=JSON.parse(localStorage.getItem('atPortal.profile')||'null')}catch(e){}
+  if(!t||!se)return;
+  if(pf&&pf.email===se.toLowerCase()){fill(pf);return}
+  api('custHome',{token:t}).then(j=>{const a=(j&&j.account)||{};const np={email:se.toLowerCase(),name:a.name||'',company:a.company||'',mobile:mob10(a.mobile||'')};
+    try{localStorage.setItem('atPortal.profile',JSON.stringify(np))}catch(e){}fill(np)}).catch(()=>{})
+})();
 async function verify(){
   const code=$('qcCode').value.replace(/\D/g,'');
   if(code.length!==6)return bad($('qcCode'),'Enter the 6-digit code from the email.');
@@ -1852,7 +1866,7 @@ async function verify(){
   try{
     const j=await api('custLeadVerify',{email:em,code,name:$('qcName').value.trim(),company:$('qcCo').value.trim(),mobile:mob10($('qcMob').value)});
     const draft=mkDraft();
-    try{localStorage.setItem('atPortal.token',j.token);localStorage.setItem('atPortal.email',em);localStorage.setItem('atPortal.draft',JSON.stringify(draft));sessionStorage.setItem('atPortal.view','book')}catch(e){}
+    try{localStorage.setItem('atPortal.token',j.token);localStorage.setItem('atPortal.email',em);localStorage.setItem('atPortal.profile',JSON.stringify({email:em.toLowerCase(),name:$('qcName').value.trim(),company:$('qcCo').value.trim(),mobile:mob10($('qcMob').value)}));localStorage.setItem('atPortal.draft',JSON.stringify(draft));sessionStorage.setItem('atPortal.view','book')}catch(e){}
     busy(false);say('Verified. Opening your account...','ok');
     location.href='/portal?confirm=1';
   }catch(e){busy(false);say(e.message,'err');$('qcCode').select();b.disabled=false;b.innerHTML=old}}
