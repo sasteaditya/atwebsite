@@ -70,7 +70,14 @@ html[data-theme=dark] .pg-top .logo-dark{display:block}html[data-theme=dark] .pg
 .ft-pay{max-width:1200px;margin:auto;padding:0 24px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
 .ft-pay-t{font:italic 600 14px "IBM Plex Sans",sans-serif;color:#e6eef8}
 .ft-rzp{display:inline-flex;vertical-align:middle;background:#fff;border-radius:4px;height:24px;padding:0 7px;align-items:center;margin-left:4px}.ft-rzp img{height:14px;width:auto;display:block}
-.ft-pay ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.ft-slide{position:relative;width:104px;height:24px;background:#fff;border-radius:4px;overflow:hidden}
+.ft-slide ul{list-style:none;margin:0;padding:0;position:absolute;inset:0}
+.ft-slide li{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;animation:ftswap 10s ease-in-out infinite}
+.ft-slide li:nth-child(2){animation-delay:2.5s}.ft-slide li:nth-child(3){animation-delay:5s}.ft-slide li:nth-child(4){animation-delay:7.5s}
+.ft-slide li img{height:14px;width:auto;display:block}
+.ft-slide:hover li{animation-play-state:paused}
+@keyframes ftswap{0%{transform:translateX(110%);opacity:0}4%{transform:translateX(0);opacity:1}21%{transform:translateX(0);opacity:1}25%{transform:translateX(-110%);opacity:0}100%{transform:translateX(-110%);opacity:0}}
+@media(prefers-reduced-motion:reduce){.ft-slide{width:auto;height:auto;background:none;overflow:visible}.ft-slide ul{position:static;display:flex;flex-wrap:wrap;gap:8px}.ft-slide li{position:static;opacity:1;animation:none;background:#fff;border-radius:4px;height:24px;padding:0 6px}}
 .ft-pay li{background:#fff;border-radius:4px;height:24px;padding:0 6px;display:flex;align-items:center}
 .ft-pay li img{height:14px;width:auto;display:block}
 .ft-bar{max-width:1200px;margin:auto;padding:20px 24px 28px;border-top:1px solid rgba(159,214,245,.18);display:flex;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;font-size:13.5px}
@@ -124,7 +131,7 @@ html[data-theme=dark] .pg-top .logo-dark{display:block}html[data-theme=dark] .pg
   </div>
   <div class="ft-pay" aria-label="Accepted payment methods">
     <span class="ft-pay-t">100% secure online payments by <span class="ft-rzp"><img src="images/pay/razorpay.png" alt="Razorpay" height="14" loading="lazy"></span></span>
-    <ul><li><img src="images/pay/upi.png" alt="UPI" height="14" loading="lazy"></li><li><img src="images/pay/visa.png" alt="Visa" height="14" loading="lazy"></li><li><img src="images/pay/mastercard.png" alt="Mastercard" height="14" loading="lazy"></li><li><img src="images/pay/rupay.png" alt="RuPay" height="14" loading="lazy"></li></ul>
+    <div class="ft-slide" aria-label="UPI, Visa, Mastercard, RuPay"><ul><li><img src="images/pay/upi.png" alt="UPI" height="14"></li><li><img src="images/pay/visa.png" alt="Visa" height="14"></li><li><img src="images/pay/mastercard.png" alt="Mastercard" height="14"></li><li><img src="images/pay/rupay.png" alt="RuPay" height="14"></li></ul></div>
   </div>
   <div class="ft-bar">
     <span>&copy; 2026 Aditya Transport. All rights reserved.</span>
