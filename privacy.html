@@ -71,6 +71,7 @@ html[data-theme=dark] .pg-top .logo-dark{display:block}html[data-theme=dark] .pg
 .ft-pay b{font:800 12px Archivo,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#fff;margin-right:4px}
 .ft-pay ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .ft-pay li{border:1px solid rgba(159,214,245,.35);border-radius:8px;padding:6px 12px;font:600 13px "IBM Plex Sans",sans-serif;color:#e6eef8;background:rgba(255,255,255,.05);white-space:nowrap}
+.ft-pay li{display:flex;align-items:center;height:42px;box-sizing:border-box}.ft-pay li.lg{background:#fff;border-color:#fff;padding:5px 12px}.ft-pay li.lg img{height:30px;width:auto;display:block}
 .ft-pay small{font-size:12.5px;color:#a9bcd3;flex-basis:100%}
 .ft-bar{max-width:1200px;margin:auto;padding:20px 24px 28px;border-top:1px solid rgba(159,214,245,.18);display:flex;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;font-size:13.5px}
 .ft-links{display:flex;gap:20px}
@@ -123,7 +124,7 @@ html[data-theme=dark] .pg-top .logo-dark{display:block}html[data-theme=dark] .pg
   </div>
   <div class="ft-pay" aria-label="Accepted payment methods">
     <b>We accept</b>
-    <ul><li>UPI</li><li>Visa</li><li>Mastercard</li><li>RuPay</li><li>Net banking</li><li>Wallets</li></ul>
+    <ul><li class="lg"><img src="images/pay/upi.png" alt="UPI" height="30" loading="lazy"></li><li class="lg"><img src="images/pay/visa.png" alt="Visa" height="30" loading="lazy"></li><li class="lg"><img src="images/pay/mastercard.png" alt="Mastercard" height="30" loading="lazy"></li><li class="lg"><img src="images/pay/rupay.png" alt="RuPay" height="30" loading="lazy"></li><li>Net banking</li><li>Wallets</li></ul>
     <small>Online payments are processed securely by Razorpay. We never see or store your card details.</small>
   </div>
   <div class="ft-bar">
