@@ -76,6 +76,17 @@ html[data-theme=dark] .nav.scrolled{background:rgba(11,31,58,.94);box-shadow:0 2
 .dot{width:8px;height:8px;border-radius:50%;background:#3ddc84;box-shadow:0 0 0 4px rgba(61,220,132,.18)}
 h1{font-family:Archivo;font-weight:900;font-size:clamp(40px,6vw,74px);line-height:1.02;letter-spacing:-.02em;margin:22px 0 20px}
 h1 em{font-style:normal;color:var(--amber)}
+.offer{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 28px;padding:14px 18px;max-width:560px;border-radius:16px;border:1.5px dashed #c98f0a;background:linear-gradient(100deg,#fff4cf,#ffe08a);color:#3a2a00;box-shadow:0 8px 24px rgba(201,143,10,.22);position:relative;overflow:hidden}
+.offer::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);transform:skewX(-20deg);animation:offSh 4.5s ease-in-out infinite}
+@keyframes offSh{0%,55%{left:-60%}100%{left:130%}}
+.offer-t{flex:1 1 230px;font-size:15px;line-height:1.45}
+.offer-t b{display:block;font:900 19px/1.2 Archivo,"IBM Plex Sans",sans-serif;color:#0b1f3a}
+.offer-t mark{background:#0b1f3a;color:#ffd466;padding:1px 8px;border-radius:6px;font-weight:800;letter-spacing:.06em}
+.offer-t small{display:block;margin-top:4px;font-size:12.5px;color:#6b4e00}
+.offer-b{position:relative;z-index:1;display:inline-block;padding:11px 18px;border-radius:10px;background:#0b1f3a;color:#fff;font-weight:700;font-size:14.5px;text-decoration:none;white-space:nowrap}
+.offer-b:hover{background:#13355f}
+@media(prefers-reduced-motion:reduce){.offer::after{animation:none}}
+html[data-theme=dark] .offer{border-color:#f5b324}
 .lead{font-size:clamp(17px,1.6vw,20px);line-height:1.6;color:var(--muted);max-width:540px;margin:0 0 32px}
 .ctas{display:flex;flex-wrap:wrap;gap:12px}
 .btn{display:inline-flex;align-items:center;gap:10px;padding:16px 24px;border-radius:10px;font-weight:600;font-size:16px;transition:transform .15s,background .15s}
@@ -986,6 +997,7 @@ html[data-theme=dark] .trk-f input{background:#0e2647;border-color:rgba(159,214,
       <div class="hero-copy">
       <h1>Your material,<br>moved <em>on schedule.</em></h1>
       <p class="lead">Aditya Transport carries steel, pipes and heavy industrial loads across India, from plant gate to plant gate, with a proper LR for every trip and a person you can actually call.</p>
+<!--OFFER--><div class="offer" role="note"><div class="offer-t"><b>New Year offer: 20.27% off freight</b>Use code <mark>HAPPYNEWYEAR</mark> when you book on our customer portal.<small>Valid until 31 January 2027. One use for each customer email.</small></div><a class="offer-b" href="/portal/">Book with the offer</a></div><!--/OFFER-->
       </div>
       <div class="scn" id="scn" aria-label="Aditya Transport features">
         <svg class="scn-art" viewBox="0 0 560 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">

@@ -215,6 +215,7 @@ h2.vh{font:700 32px/1.1 var(--cond);margin:0 0 6px}
 .est{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--warn-bg);border:1px solid var(--warn)}
 .est .est-l{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .est b{display:block;margin-top:2px;font-family:var(--cond);font-size:30px;line-height:1.1;color:var(--ink)}
+.promo{margin:14px 0 0}.promo-row{display:flex;gap:8px}.promo-row input{flex:1;min-width:0;text-transform:uppercase}.promo .ok{color:var(--ok,#1a7f45);font-weight:600}.promo .bad{color:var(--err,#b3261e)}.pay-off{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:#e3f6ea;color:#14663a;font-size:12px;font-weight:700}
 .est small{display:block;margin-top:6px;font-size:13px;line-height:1.4;color:var(--muted)}
 .draft-bar b{color:var(--ok)}
 .note-box.bad{background:var(--bad-bg);color:var(--ink)}
@@ -405,6 +406,11 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:6px 22px;padding-top:16px;padding-b
       </div>
       <aside class="bk-side">
         <div class="slip" id="slip"></div>
+        <div class="promo" id="promoBox">
+          <label class="fld"><span>Discount code <i>(optional)</i></span>
+            <div class="promo-row"><input id="b_promo" maxlength="30" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Enter code"><button type="button" class="btn sm" id="bPromo">Apply</button></div></label>
+          <p class="hint" id="promoMsg" role="status" aria-live="polite"></p>
+        </div>
         <div class="submit-row">
           <button class="btn primary" type="submit" id="bBook">Book vehicle</button>
           <p class="msg" id="bookMsg" role="status" aria-live="polite"></p>
@@ -617,12 +623,46 @@ function loadDraft() {
 function bookLabel() { return draft ? "Confirm booking" : "Book vehicle"; }
 function curSig() { const f = readStops("from")[0] || {}, t = readStops("to")[0] || {}; return [$("b_capacity").value.trim(), f.name, f.lp, t.name, t.dest].join("|"); }
 // The estimate worked out on the home page. It is hidden as soon as the route or load is changed, because it would no longer fit.
-function estShown() { return !!(draft && draft.est && draft.est.txt && draft.sig && draft.sig === curSig()); }
+const estCache = {}; let estTimer = null;
+const rupee = n => "₹" + Number(n || 0).toLocaleString("en-IN");
+// The estimate follows the form: it is worked out again (by our server, with the road distance) whenever the load or the route changes
+function estSig() {
+  const f = readStops("from").filter(c => c.name || c.lp || c.addr), t = readStops("to").filter(c => c.name || c.dest || c.addr);
+  return JSON.stringify([$("b_capacity").value.trim(), f.map(c => [c.name, c.addr, c.lp]), t.map(c => [c.name, c.addr, c.dest])]);
+}
+function estReady() {
+  const f = readStops("from").filter(c => c.name || c.lp || c.addr), t = readStops("to").filter(c => c.name || c.dest || c.addr);
+  return parseFloat($("b_capacity").value) >= 3 && f.length === 1 && t.length === 1 && f[0].name && (f[0].lp || f[0].addr) && t[0].name && (t[0].dest || t[0].addr);
+}
+function wantEst() {
+  if (!data || !estReady()) return;
+  const sig = estSig(); if (estCache[sig]) return;
+  clearTimeout(estTimer);
+  estTimer = setTimeout(async () => {
+    if (estSig() !== sig || estCache[sig]) return;
+    estCache[sig] = { pending: true }; renderSlip();
+    try {
+      const f = readStops("from").filter(c => c.name || c.lp || c.addr), t = readStops("to").filter(c => c.name || c.dest || c.addr);
+      const j = await api("custEst", { b: { capacity: $("b_capacity").value.trim(), consignors: f, consignees: t } }, 30000);
+      estCache[sig] = j.has ? { has: true, txt: rupee(j.lo) + " to " + rupee(j.hi), km: j.km, wt: String(j.ton) } : { has: false };
+    } catch (e) { estCache[sig] = { fail: true }; }
+    if (estSig() === sig) renderSlip();
+  }, 700);
+}
+function liveEst() { const e = estCache[estSig()]; return e && e.has ? e : null; }
+function estShown() { return !!liveEst() || !!(draft && draft.est && draft.est.txt && draft.sig && draft.sig === curSig() && !estCache[estSig()]); }
+function estNow() { return liveEst() || (estShown() ? draft.est : null); }
 function estHTML() {
-  if (!draft || !draft.est || !draft.sig || draft.sig !== curSig()) return "";
-  const e = draft.est;
-  if (e.txt) return `<div class="est"><span class="est-l">Estimated freight, excluding GST</span><b>${esc(e.txt)}</b><small>About ${esc(e.km)} km by road, ${esc(e.wt)} ton. Indicative only. GST is extra. Extra delivery or pickup within 5 km is ₹1,000 per stop. Tolls and detention are confirmed with your booking.</small></div>`;
-  return `<div class="est"><span class="est-l">Rate</span><small>We will reply with the rate after you confirm this booking.</small></div>`;
+  if (!estReady()) {
+    if (draft && draft.est && draft.est.txt && draft.sig && draft.sig === curSig()) { /* fall through to the draft estimate */ } else return "";
+  }
+  const e0 = estCache[estSig()];
+  if ((!e0 && estReady()) || (e0 && e0.pending)) return `<div class="est"><span class="est-l">Estimated freight, excluding GST</span><small>Working out the estimate for your new route and load…</small></div>`;
+  if (e0 && e0.fail) return "";
+  if (e0 && e0.has === false) return `<div class="est"><span class="est-l">Rate</span><small>We will reply with the rate after you confirm this booking.</small></div>`;
+  const e = e0 && e0.has ? e0 : (draft && draft.est && draft.est.txt && draft.sig === curSig() ? draft.est : null);
+  if (!e) return "";
+  return `<div class="est"><span class="est-l">Estimated freight, excluding GST</span><b>${esc(e.txt)}</b><small>About ${esc(e.km)} km by road, ${esc(e.wt)} ton. Indicative only. GST is extra. Extra delivery or pickup within 5 km is ₹1,000 per stop. Tolls and detention are confirmed with your booking.</small></div>`;
 }
 function applyDraft() {
   if (!draft) { $("draftBar").hidden = true; return; }
@@ -668,6 +708,7 @@ function renderSlip() {
     <dl class="facts"><div><dt>Loading</dt><dd>${d ? esc(fDate(d) + (t ? ", " + t : "")) : none("Choose a date")}</dd></div>
     <div><dt>Vehicle</dt><dd>${vt || cap ? esc((n > 1 ? n + " x " : "") + [vt, cap ? cap + " MT" : ""].filter(Boolean).join(", ")) : none("Choose a vehicle type")}</dd></div>
     ${mat ? `<div><dt>Material</dt><dd>${esc(mat)}</dd></div>` : ""}</dl>${estHTML()}`;
+  wantEst();
 }
 /* ---------- Google Maps suggestions and links in the stop fields ---------- */
 /* Same key as the website: restricted to adityatransport.com and to the Places API (New) + Routes API */
@@ -790,6 +831,7 @@ function resetForm(prefill) {
   $("otherVehRow").hidden = $("b_vehType").value !== "__other";
   $("b_capacity").value = p.capacity || ""; $("b_vehicles").value = p.vehicles || 1;
   ["material", "qty", "po", "notes"].forEach(k => { $("b_" + k).value = p[k] || ""; });
+  $("b_promo").value = ""; $("promoMsg").textContent = ""; $("promoMsg").className = "hint";
   $("b_contactName").value = store.get("cName") || a.name || ""; $("b_contactMob").value = store.get("cMob") || a.mobile || "";
   renderStops("from", (p.consignors || []).map(c => ({ name: c.name, lp: c.lp, addr: c.addr, loc: c.loc }))); renderStops("to", (p.consignees || []).map(c => ({ name: c.name, dest: c.dest, addr: c.addr, loc: c.loc })));
   document.querySelectorAll("#fBook [data-k=loc]").forEach(x => { if (x.value) x.dataset.auto = "1"; });
@@ -820,7 +862,8 @@ $("fBook").addEventListener("submit", async e => {
   const fs = [...document.querySelectorAll("#fromList .stop-f")], ts = [...document.querySelectorAll("#toList .stop-f")];
   for (const f of fs) { const n = f.querySelector("[data-k=name]"), c = f.querySelector("[data-k=lp]"); if (!n.value.trim()) return bookErr("Enter the company or site where the vehicle loads.", n); if (!c.value.trim()) return bookErr("Enter the city or area of the loading point.", c); }
   for (const f of ts) { const n = f.querySelector("[data-k=name]"), c = f.querySelector("[data-k=dest]"); if (!n.value.trim()) return bookErr("Enter the consignee the material goes to.", n); if (!c.value.trim()) return bookErr("Enter the city or area of the delivery.", c); }
-  if (estShown()) b.notes = (b.notes ? b.notes + "\n" : "") + "Estimate shown on website (excluding GST): " + draft.est.txt + " for about " + draft.est.km + " km, " + draft.est.wt + " ton.";
+  const pc = $("b_promo").value.trim(); if (pc) b.promo = pc;
+  const en = estNow(); if (en) b.notes = (b.notes ? b.notes + "\n" : "") + "Estimate shown on website (excluding GST): " + en.txt + " for about " + en.km + " km, " + en.wt + " ton.";
   if (b.contactMob && !mob10(b.contactMob)) return bookErr("Enter a 10-digit mobile number, or leave it empty.", $("b_contactMob"));
   const btn = $("bBook"); btn.disabled = true; btn.innerHTML = '<span class="spin"></span> ' + (draft ? "Confirming…" : "Booking…"); $("bookMsg").className = "msg"; $("bookMsg").textContent = "Saving your booking…";
   let bar = document.getElementById("bookBar"); if (!bar) { bar = document.createElement("div"); bar.id = "bookBar"; bar.className = "bar"; bar.innerHTML = "<i></i>"; $("bookMsg").after(bar); }
@@ -835,6 +878,7 @@ $("fBook").addEventListener("submit", async e => {
     $("doneText").textContent = "We will send the truck number and driver details " + (j.whatsapp ? "on WhatsApp and " : "") + "by email as soon as a vehicle is placed." + (j.emailed ? " A confirmation email is on its way to " + email + "." : "");
     const pay = j.booking.pay || {}, canPay = pay.state === "due" && !(data && data.account && data.account.credit), pb = $("bPayNow");
     pb.hidden = !canPay; $("bPayCall").hidden = !canPay; pb.dataset.no = j.booking.no; pb.textContent = canPay ? "Pay " + INR(pay.total) + " now" : "Pay now";
+    if (pay.promo && pay.discount > 0) $("doneText").textContent += " Code " + pay.promo + " applied: " + pay.pct + "% off the freight (you save " + INR(pay.discount) + ").";
     if (canPay) $("doneText").textContent += " You can pay " + INR(pay.total) + " (freight + GST) now, or after we confirm your booking. We send the vehicle to the loading point only after payment.";
     $("bookDone").focus();
     if (data) { data.bookings = [j.booking].concat(data.bookings || []); renderAll(); }
@@ -842,6 +886,17 @@ $("fBook").addEventListener("submit", async e => {
   } catch (err) { if (err.code !== "auth") bookErr(err.message); }
   finally { timers.forEach(clearTimeout); const br = document.getElementById("bookBar"); if (br) br.remove(); btn.disabled = false; btn.textContent = bookLabel(); }
 });
+async function applyPromo() {
+  const code = $("b_promo").value.trim(), m = $("promoMsg"), btn = $("bPromo");
+  if (!code) { m.className = "hint bad"; m.textContent = "Enter your discount code."; return; }
+  btn.disabled = true; m.className = "hint"; m.textContent = "Checking the code…";
+  try { const j = await api("custPromo", { code }, 30000); m.className = "hint ok"; m.textContent = j.text || "Code applied."; $("b_promo").value = j.code; }
+  catch (err) { if (err.code !== "auth") { m.className = "hint bad"; m.textContent = err.message; } }
+  finally { btn.disabled = false; }
+}
+$("bPromo").onclick = applyPromo;
+$("b_promo").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); applyPromo(); } });
+$("b_promo").addEventListener("input", () => { $("promoMsg").textContent = ""; $("promoMsg").className = "hint"; });
 $("bPayNow").onclick = () => { const no = $("bPayNow").dataset.no; $("bookDone").hidden = true; $("fBook").hidden = false; resetForm(); pendingFocus = no; bkFilter = "all"; setView("bookings"); renderBookings(); };
 $("bSeeBookings").onclick = () => { $("bookDone").hidden = true; $("fBook").hidden = false; resetForm(); setView("bookings"); };
 $("bBookMore").onclick = () => { $("bookDone").hidden = true; $("fBook").hidden = false; resetForm(); window.scrollTo({ top: 0 }); };
@@ -868,7 +923,7 @@ function payBox(b) {
   if (p.state !== "due" || (data && data.account && data.account.credit)) return "";
   const v = savedBill(), co = (data && data.account && data.account.company) || "", conf = b.status === "Accepted" || b.status === "Partly placed";
   return `<div class="pay-box${conf ? " must" : ""}" id="pay-${no}">
-    <div class="pay-h"><div><b>${conf ? `Pay ${INR(p.total)} to send your vehicle` : `Pay ${INR(p.total)} now`}</b>${conf ? `<span class="pay-warn">Your booking is confirmed. We send the vehicle to the loading point as soon as we receive your payment.</span>` : `<span class="pay-warn">You can pay now. Once we confirm your booking, payment is needed before we send the vehicle.</span>`}<span>Fixed freight ${INR(p.freight)} (the average of the estimate shown at booking) + GST ${p.gst}% ${INR(p.gstAmt)}. Your GST invoice is emailed after your trip is delivered.</span></div>
+    <div class="pay-h"><div><b>${conf ? `Pay ${INR(p.total)} to send your vehicle` : `Pay ${INR(p.total)} now`}</b>${conf ? `<span class="pay-warn">Your booking is confirmed. We send the vehicle to the loading point as soon as we receive your payment.</span>` : `<span class="pay-warn">You can pay now. Once we confirm your booking, payment is needed before we send the vehicle.</span>`}<span>${p.promo && p.discount > 0 ? `Code ${esc(p.promo)}: ${esc(p.pct)}% off. Freight ${INR(p.freightList)} less ${INR(p.discount)} = ` : "Fixed freight "}${INR(p.freight)}${p.promo && p.discount > 0 ? "" : " (the average of the estimate shown at booking)"} + GST ${p.gst}% ${INR(p.gstAmt)}. Your GST invoice is emailed after your trip is delivered.</span></div>
       <button type="button" class="btn primary" data-payopen="${no}">Pay now</button></div>
     <p class="hint pay-call">Any issue with the pricing? Call us at <a href="tel:+91${OFFICE.phone}">${OFFICE.phone}</a></p>
     <div class="pay-form" data-payform="${no}" hidden>
