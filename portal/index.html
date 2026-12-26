@@ -216,6 +216,7 @@ h2.vh{font:700 32px/1.1 var(--cond);margin:0 0 6px}
 .est .est-l{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .est b{display:block;margin-top:2px;font-family:var(--cond);font-size:30px;line-height:1.1;color:var(--ink)}
 .promo{margin:14px 0 0}.promo-row{display:flex;gap:8px}.promo-row input{flex:1;min-width:0;text-transform:uppercase}.promo .ok{color:var(--ok,#1a7f45);font-weight:600}.promo .bad{color:var(--err,#b3261e)}.pay-off{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:#e3f6ea;color:#14663a;font-size:12px;font-weight:700}
+.est s.was{font-size:.62em;font-weight:600;color:var(--muted);margin-right:6px}.est .pay-off{margin:4px 0 0}
 .est small{display:block;margin-top:6px;font-size:13px;line-height:1.4;color:var(--muted)}
 .draft-bar b{color:var(--ok)}
 .note-box.bad{background:var(--bad-bg);color:var(--ink)}
@@ -371,7 +372,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:6px 22px;padding-top:16px;padding-b
         <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7M6.5 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM17.5 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg>Vehicle</h3>
         <div class="grid3">
           <label class="fld"><span>Vehicle type</span><select id="b_vehType"></select></label>
-          <label class="fld"><span>Weight of material in MT <i>(optional)</i></span><input id="b_capacity" inputmode="decimal" maxlength="10" placeholder="Enter weight, e.g. 20"></label>
+          <label class="fld"><span>Weight of material in MT <b class="req" aria-hidden="true">*</b></span><input id="b_capacity" inputmode="decimal" maxlength="10" placeholder="Enter weight, e.g. 20" aria-required="true"></label>
           <div class="fld"><span id="lblVeh">Number of vehicles</span><div class="stepper" role="group" aria-labelledby="lblVeh"><button type="button" id="vehMinus" aria-label="One vehicle less">−</button><input id="b_vehicles" type="number" min="1" max="10" value="1" aria-labelledby="lblVeh"><button type="button" id="vehPlus" aria-label="One vehicle more">+</button></div></div>
         </div>
         <label class="fld" id="otherVehRow" hidden><span>Describe the vehicle</span><input id="b_vehOther" maxlength="60" placeholder="e.g. 40 ft trailer with side walls"></label>
@@ -644,25 +645,25 @@ function wantEst() {
     try {
       const f = readStops("from").filter(c => c.name || c.lp || c.addr), t = readStops("to").filter(c => c.name || c.dest || c.addr);
       const j = await api("custEst", { b: { capacity: $("b_capacity").value.trim(), consignors: f, consignees: t } }, 30000);
-      estCache[sig] = j.has ? { has: true, txt: rupee(j.lo) + " to " + rupee(j.hi), km: j.km, wt: String(j.ton) } : { has: false };
+      estCache[sig] = j.has ? { has: true, freight: j.freight, km: j.km, wt: String(j.ton) } : { has: false };
     } catch (e) { estCache[sig] = { fail: true }; }
     if (estSig() === sig) renderSlip();
   }, 700);
 }
+let promoOn = null;   // { code, pct } once a valid discount code has been applied
 function liveEst() { const e = estCache[estSig()]; return e && e.has ? e : null; }
-function estShown() { return !!liveEst() || !!(draft && draft.est && draft.est.txt && draft.sig && draft.sig === curSig() && !estCache[estSig()]); }
-function estNow() { return liveEst() || (estShown() ? draft.est : null); }
+function estShown() { return !!liveEst(); }
+function estNow() { return liveEst(); }
+const promoFreight = f => promoOn ? Math.round(f * (1 - promoOn.pct / 100)) : f;
 function estHTML() {
-  if (!estReady()) {
-    if (draft && draft.est && draft.est.txt && draft.sig && draft.sig === curSig()) { /* fall through to the draft estimate */ } else return "";
-  }
+  if (!estReady()) return "";
   const e0 = estCache[estSig()];
-  if ((!e0 && estReady()) || (e0 && e0.pending)) return `<div class="est"><span class="est-l">Estimated freight, excluding GST</span><small>Working out the estimate for your new route and load…</small></div>`;
-  if (e0 && e0.fail) return "";
-  if (e0 && e0.has === false) return `<div class="est"><span class="est-l">Rate</span><small>We will reply with the rate after you confirm this booking.</small></div>`;
-  const e = e0 && e0.has ? e0 : (draft && draft.est && draft.est.txt && draft.sig === curSig() ? draft.est : null);
-  if (!e) return "";
-  return `<div class="est"><span class="est-l">Estimated freight, excluding GST</span><b>${esc(e.txt)}</b><small>About ${esc(e.km)} km by road, ${esc(e.wt)} ton. Indicative only. GST is extra. Extra delivery or pickup within 5 km is ₹1,000 per stop. Tolls and detention are confirmed with your booking.</small></div>`;
+  if (!e0 || e0.pending) return `<div class="est"><span class="est-l">Freight, excluding GST</span><small>Working out the freight for your route and load…</small></div>`;
+  if (e0.fail) return "";
+  if (e0.has === false) return `<div class="est"><span class="est-l">Rate</span><small>We will reply with the rate after you confirm this booking.</small></div>`;
+  const nf = promoFreight(e0.freight);
+  const amt = promoOn ? `<b><s class="was">${rupee(e0.freight)}</s> ${rupee(nf)}</b><span class="pay-off">${esc(promoOn.code)} ${esc(promoOn.pct)}% off</span>` : `<b>${rupee(e0.freight)}</b>`;
+  return `<div class="est"><span class="est-l">Freight, excluding GST</span>${amt}<small>About ${esc(e0.km)} km by road, ${esc(e0.wt)} ton. GST is extra. Extra delivery or pickup within 5 km is ₹1,000 per stop. Tolls and detention are confirmed with your booking.</small></div>`;
 }
 function applyDraft() {
   if (!draft) { $("draftBar").hidden = true; return; }
@@ -831,7 +832,7 @@ function resetForm(prefill) {
   $("otherVehRow").hidden = $("b_vehType").value !== "__other";
   $("b_capacity").value = p.capacity || ""; $("b_vehicles").value = p.vehicles || 1;
   ["material", "qty", "po", "notes"].forEach(k => { $("b_" + k).value = p[k] || ""; });
-  $("b_promo").value = ""; $("promoMsg").textContent = ""; $("promoMsg").className = "hint";
+  $("b_promo").value = ""; $("promoMsg").textContent = ""; $("promoMsg").className = "hint"; promoOn = null;
   $("b_contactName").value = store.get("cName") || a.name || ""; $("b_contactMob").value = store.get("cMob") || a.mobile || "";
   renderStops("from", (p.consignors || []).map(c => ({ name: c.name, lp: c.lp, addr: c.addr, loc: c.loc }))); renderStops("to", (p.consignees || []).map(c => ({ name: c.name, dest: c.dest, addr: c.addr, loc: c.loc })));
   document.querySelectorAll("#fBook [data-k=loc]").forEach(x => { if (x.value) x.dataset.auto = "1"; });
@@ -858,12 +859,13 @@ $("fBook").addEventListener("submit", async e => {
     contactName: $("b_contactName").value.trim(), contactMob: $("b_contactMob").value.trim(),
     consignors: readStops("from").filter(c => c.name || c.lp || c.addr), consignees: readStops("to").filter(c => c.name || c.dest || c.addr) };
   if (!b.loadDate || b.loadDate < isoDay(0)) return bookErr("Choose a loading date from today onwards.", $("b_loadDate"));
+  if (!(parseFloat(b.capacity) > 0)) return bookErr("Enter the weight of the material in MT. We need it to work out your freight.", $("b_capacity"));
   if (!b.vehType && !b.capacity) return bookErr("Choose the vehicle type, or enter the capacity you need.", $("b_vehType").value === "__other" ? $("b_vehOther") : $("b_vehType"));
   const fs = [...document.querySelectorAll("#fromList .stop-f")], ts = [...document.querySelectorAll("#toList .stop-f")];
   for (const f of fs) { const n = f.querySelector("[data-k=name]"), c = f.querySelector("[data-k=lp]"); if (!n.value.trim()) return bookErr("Enter the company or site where the vehicle loads.", n); if (!c.value.trim()) return bookErr("Enter the city or area of the loading point.", c); }
   for (const f of ts) { const n = f.querySelector("[data-k=name]"), c = f.querySelector("[data-k=dest]"); if (!n.value.trim()) return bookErr("Enter the consignee the material goes to.", n); if (!c.value.trim()) return bookErr("Enter the city or area of the delivery.", c); }
   const pc = $("b_promo").value.trim(); if (pc) b.promo = pc;
-  const en = estNow(); if (en) b.notes = (b.notes ? b.notes + "\n" : "") + "Estimate shown on website (excluding GST): " + en.txt + " for about " + en.km + " km, " + en.wt + " ton.";
+  const en = estNow(); if (en) b.notes = (b.notes ? b.notes + "\n" : "") + "Freight shown on portal (excluding GST): " + rupee(en.freight) + (promoOn ? ", " + rupee(promoFreight(en.freight)) + " after code " + promoOn.code : "") + " for about " + en.km + " km, " + en.wt + " ton.";
   if (b.contactMob && !mob10(b.contactMob)) return bookErr("Enter a 10-digit mobile number, or leave it empty.", $("b_contactMob"));
   const btn = $("bBook"); btn.disabled = true; btn.innerHTML = '<span class="spin"></span> ' + (draft ? "Confirming…" : "Booking…"); $("bookMsg").className = "msg"; $("bookMsg").textContent = "Saving your booking…";
   let bar = document.getElementById("bookBar"); if (!bar) { bar = document.createElement("div"); bar.id = "bookBar"; bar.className = "bar"; bar.innerHTML = "<i></i>"; $("bookMsg").after(bar); }
@@ -890,13 +892,13 @@ async function applyPromo() {
   const code = $("b_promo").value.trim(), m = $("promoMsg"), btn = $("bPromo");
   if (!code) { m.className = "hint bad"; m.textContent = "Enter your discount code."; return; }
   btn.disabled = true; m.className = "hint"; m.textContent = "Checking the code…";
-  try { const j = await api("custPromo", { code }, 30000); m.className = "hint ok"; m.textContent = j.text || "Code applied."; $("b_promo").value = j.code; }
-  catch (err) { if (err.code !== "auth") { m.className = "hint bad"; m.textContent = err.message; } }
+  try { const j = await api("custPromo", { code }, 30000); m.className = "hint ok"; m.textContent = j.text || "Code applied."; $("b_promo").value = j.code; promoOn = { code: j.code, pct: j.pct }; renderSlip(); }
+  catch (err) { promoOn = null; renderSlip(); if (err.code !== "auth") { m.className = "hint bad"; m.textContent = err.message; } }
   finally { btn.disabled = false; }
 }
 $("bPromo").onclick = applyPromo;
 $("b_promo").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); applyPromo(); } });
-$("b_promo").addEventListener("input", () => { $("promoMsg").textContent = ""; $("promoMsg").className = "hint"; });
+$("b_promo").addEventListener("input", () => { $("promoMsg").textContent = ""; $("promoMsg").className = "hint"; if (promoOn) { promoOn = null; renderSlip(); } });
 $("bPayNow").onclick = () => { const no = $("bPayNow").dataset.no; $("bookDone").hidden = true; $("fBook").hidden = false; resetForm(); pendingFocus = no; bkFilter = "all"; setView("bookings"); renderBookings(); };
 $("bSeeBookings").onclick = () => { $("bookDone").hidden = true; $("fBook").hidden = false; resetForm(); setView("bookings"); };
 $("bBookMore").onclick = () => { $("bookDone").hidden = true; $("fBook").hidden = false; resetForm(); window.scrollTo({ top: 0 }); };
