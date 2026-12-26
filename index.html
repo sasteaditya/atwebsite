@@ -903,8 +903,9 @@ html[data-theme=dark] .tk-wrapA{--ink:#e9f1fa;--muted:#a9bcd3;--line:rgba(159,21
 html[data-theme=dark] .lang{border-color:rgba(159,214,245,.3)}
 html[data-theme=dark] .lang a{color:#a9bcd3}
 html[data-theme=dark] .lang a.on{background:#9fd6f5;color:#0b1f3a}
-@media(max-width:860px){.lang{order:0;margin-left:auto}.lang+.login-btn{margin-left:8px}.lang a{padding:8px 9px;font-size:12px}}
-@media(max-width:400px){.lang a{padding:7px 7px}}
+.lang-m{display:none}
+@media(max-width:860px){.nav-in>.lang{display:none}.m-menu .lang-m{display:inline-flex;align-self:flex-start;margin:4px 0 8px 14px}.m-menu .lang-m a{padding:10px 18px;font:600 14px "IBM Plex Sans",system-ui,sans-serif;color:#4a5d78;border-radius:0}.m-menu .lang-m a.on{background:#1f7fc0;color:#fff}.m-menu .lang-m a:hover{background:transparent}.m-menu .lang-m a.on:hover{background:#1f7fc0}}
+html[data-theme=dark] .m-menu .lang-m{border-color:#c9d8ea}
 .nav-in .menu-btn,.nav-in .theme-btn,.nav-in .login-btn{flex:none}
 .login-btn{display:inline-flex;align-items:center;gap:7px;height:42px;padding:0 16px;border-radius:10px;border:1.5px solid #1f7fc0;color:#1f7fc0;font:600 14.5px "IBM Plex Sans",system-ui,sans-serif;text-decoration:none;white-space:nowrap;margin-left:18px;transition:background .2s,color .2s}
 .login-btn:hover{background:#1f7fc0;color:#fff}
@@ -966,6 +967,7 @@ html[data-theme=dark] .trk-f input{background:#0e2647;border-color:rgba(159,214,
       </button>
     </div>
     <nav class="m-menu" id="mMenu" aria-label="Main menu">
+      <div class="lang lang-m" role="group" aria-label="Language"><a href="/" data-l="en" hreflang="en-IN" class="on" aria-current="true">EN</a><a href="/mr/" data-l="mr" hreflang="mr-IN">मराठी</a></div>
       <a href="#services">Services</a>
       <a href="#locations">Locations</a>
       <a href="#fleet">Fleet</a>
