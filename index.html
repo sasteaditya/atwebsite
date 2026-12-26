@@ -42,11 +42,17 @@ body{margin:0;background:#fff;color:var(--ink);font-family:"IBM Plex Sans",syste
 a{color:inherit;text-decoration:none}
 
 /* Header */
-.nav{position:absolute;inset:0 0 auto 0;z-index:5}
-.nav-in{max-width:1200px;margin:auto;padding:20px 24px;display:flex;align-items:center;gap:24px}
+html{scroll-padding-top:64px}
+.nav{position:fixed;inset:0 0 auto 0;z-index:50;transition:background .3s,box-shadow .3s,backdrop-filter .3s}
+.nav.scrolled{background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 2px 18px rgba(11,31,58,.12)}
+html[data-theme=dark] .nav.scrolled{background:rgba(11,31,58,.94);box-shadow:0 2px 18px rgba(0,0,0,.4)}
+.nav-in{max-width:1200px;margin:auto;padding:20px 24px;transition:padding .3s;display:flex;align-items:center;gap:24px}
 .logo{display:flex;align-items:center;gap:10px;font-family:Archivo;font-weight:900;letter-spacing:.02em;font-size:20px}
-.logo img{height:68px;width:auto;display:block}
-@media(max-width:520px){.logo img{height:54px}}
+.logo img{height:96px;width:auto;display:block;transition:height .3s}
+.nav.scrolled .nav-in{padding-top:8px;padding-bottom:8px}
+.nav.scrolled .logo img{height:44px}
+@media(max-width:520px){.logo img{height:68px}.nav.scrolled .logo img{height:38px}}
+@media(prefers-reduced-motion:reduce){.nav,.nav-in,.logo img{transition:none}}
 .links{margin-left:auto;display:flex;gap:28px;font-size:15px;color:var(--muted)}
 .links a:hover{color:#fff}
 .nav-call{border:1px solid var(--line);padding:10px 16px;border-radius:8px;font-weight:600;font-size:14px}
@@ -2068,5 +2074,6 @@ s.classList.add('pre');var io=new IntersectionObserver(function(es){es.forEach(f
 <script>window.addEventListener('load',function(){if(location.hash==='#rfq'){var b=document.getElementById('openTender');if(b){var t=document.getElementById('tenders');if(t)t.scrollIntoView();setTimeout(function(){b.click()},350)}}});</script>
 
 <script type="text/javascript">window.$crisp=[];window.CRISP_WEBSITE_ID="87a2bb96-05b2-4b92-a79f-6949166439e6";(function(){d=document;s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();</script>
+<script>(function(){var n=document.querySelector('.nav');if(!n)return;function f(){n.classList.toggle('scrolled',(window.scrollY||document.documentElement.scrollTop)>40)}f();window.addEventListener('scroll',f,{passive:true})})();</script>
 </body>
 </html>
