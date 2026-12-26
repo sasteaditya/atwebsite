@@ -10,6 +10,10 @@
 <script>try{var t=localStorage.getItem("at-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="alternate" hreflang="en-IN" href="https://www.adityatransport.com/">
+<link rel="alternate" hreflang="mr-IN" href="https://www.adityatransport.com/mr/">
+<link rel="alternate" hreflang="x-default" href="https://www.adityatransport.com/">
+<script>try{var s=localStorage.getItem("at-lang"),l=(navigator.languages&&navigator.languages[0])||navigator.language||"";if(!s&&/^mr/i.test(l))location.replace("/mr/"+location.search+location.hash)}catch(e){}</script>
 <link rel="canonical" href="https://www.adityatransport.com/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#0b1f3a">
@@ -893,6 +897,15 @@ html[data-theme=dark] .tk-wrapA{--ink:#e9f1fa;--muted:#a9bcd3;--line:rgba(159,21
 .svc-tags span{font-size:11px;padding:3px 8px}
 .svc-lead{margin-bottom:18px}
 }
+.lang{display:inline-flex;border:1.5px solid #c9d8ea;border-radius:999px;overflow:hidden;font:600 13px "IBM Plex Sans",system-ui,sans-serif;line-height:1;margin-left:14px;flex:none}
+.lang a{padding:9px 12px;color:#4a5d78;text-decoration:none;white-space:nowrap}
+.lang a.on{background:#1f7fc0;color:#fff}
+html[data-theme=dark] .lang{border-color:rgba(159,214,245,.3)}
+html[data-theme=dark] .lang a{color:#a9bcd3}
+html[data-theme=dark] .lang a.on{background:#9fd6f5;color:#0b1f3a}
+@media(max-width:860px){.lang{order:0;margin-left:auto}.lang+.login-btn{margin-left:8px}.lang a{padding:8px 9px;font-size:12px}}
+@media(max-width:400px){.lang a{padding:7px 7px}}
+.nav-in .menu-btn,.nav-in .theme-btn,.nav-in .login-btn{flex:none}
 .login-btn{display:inline-flex;align-items:center;gap:7px;height:42px;padding:0 16px;border-radius:10px;border:1.5px solid #1f7fc0;color:#1f7fc0;font:600 14.5px "IBM Plex Sans",system-ui,sans-serif;text-decoration:none;white-space:nowrap;margin-left:18px;transition:background .2s,color .2s}
 .login-btn:hover{background:#1f7fc0;color:#fff}
 html[data-theme=dark] .login-btn{border-color:#9fd6f5;color:#9fd6f5}
@@ -944,6 +957,7 @@ html[data-theme=dark] .trk-f input{background:#0e2647;border-color:rgba(159,214,
         <a href="/track">Track</a>
         <a href="#contact">Contact</a>
       </nav>
+      <div class="lang" role="group" aria-label="Language"><a href="/" data-l="en" hreflang="en-IN" class="on" aria-current="true">EN</a><a href="/mr/" data-l="mr" hreflang="mr-IN">मराठी</a></div>
       <a class="login-btn" href="/portal" title="Customer portal: book and track your trucks"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Login</a>
       <button class="menu-btn" type="button" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mMenu"><span></span><span></span><span></span></button>
       <button class="theme-btn" type="button" id="themeBtn" aria-label="Switch light or dark mode" title="Light / dark mode">
@@ -2076,5 +2090,6 @@ s.classList.add('pre');var io=new IntersectionObserver(function(es){es.forEach(f
 <script type="text/javascript">window.$crisp=[];window.CRISP_WEBSITE_ID="87a2bb96-05b2-4b92-a79f-6949166439e6";(function(){d=document;s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();</script>
 <script>(function(){var n=document.querySelector('.nav');if(!n)return;function f(){n.classList.toggle('scrolled',(window.scrollY||document.documentElement.scrollTop)>40)}f();window.addEventListener('scroll',f,{passive:true})})();</script>
 <script>window.addEventListener('load',function(){if(location.hash==='#attach'){var b=document.getElementById('openFleet');if(b){var t=document.getElementById('fleet-owners');if(t)t.scrollIntoView();setTimeout(function(){b.click()},350)}}});</script>
+<script>document.querySelectorAll('.lang a').forEach(function(a){a.addEventListener('click',function(){try{localStorage.setItem('at-lang',a.dataset.l)}catch(e){}})});</script>
 </body>
 </html>
