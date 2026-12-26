@@ -439,7 +439,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:6px 22px;padding-top:16px;padding-b
   </section>
 </main>
 
-<footer><div class="wrap"><span>Aditya Transport, Moshi, Pune 412105</span><span>Call <a href="tel:+918007500060">8007500060</a></span><span><a href="mailto:info@adityatransport.com">info@adityatransport.com</a></span><span class="ft-accept">We accept UPI, Visa, Mastercard, RuPay, net banking and wallets, secured by Razorpay</span></div></footer>
+<footer><div class="wrap"><span>Aditya Transport, Moshi, Pune 412105</span><span>Call <a href="tel:+918007500060">8007500060</a></span><span><a href="mailto:info@adityatransport.com">info@adityatransport.com</a></span><span class="ft-accept">We accept UPI, Visa, Mastercard, RuPay, net banking and wallets</span></div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <noscript><p class="wrap">Please turn on JavaScript to use the customer portal, or call 8007500060.</p></noscript>
 
@@ -881,8 +881,13 @@ function payBox(b) {
       <label class="fld"><span>State</span><select data-pf="state"><option value="">Select the state</option>${STATES.map(x => `<option value="${x[0]}"${v.state === x[0] ? " selected" : ""}>${esc(x[1])}</option>`).join("")}</select></label>
       <p class="msg" data-paymsg="${no}" role="alert"></p>
       <div class="btns"><button type="button" class="btn primary" data-paygo="${no}">Pay ${INR(p.total)} securely</button><button type="button" class="btn sm" data-payno="${no}">Not now</button></div>
-      <p class="hint" style="margin:0">Payment is processed by Razorpay (UPI, cards, netbanking). We do not see your card details. Full refund if the booking is cancelled before a vehicle is placed.</p>
+      <p class="hint" style="margin:0">Payment is processed securely online (UPI, cards, netbanking). We do not see your card details. Full refund if the booking is cancelled before a vehicle is placed.</p>
     </div></div>`;
+}
+let cfLoading = null;
+function loadCf() {
+  if (window.Cashfree) return Promise.resolve();
+  return cfLoading || (cfLoading = new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://sdk.cashfree.com/js/v3/cashfree.js"; s.onload = ok; s.onerror = () => { cfLoading = null; no(new Error("Could not load the payment window. Please check your internet and try again.")); }; document.head.appendChild(s); }));
 }
 let rzpLoading = null;
 function loadRzp() {
@@ -904,23 +909,40 @@ async function startPay(no, btn) {
   const label = btn.textContent; btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Starting payment…';
   const reset = () => { btn.disabled = false; btn.textContent = label; };
   try {
-    const [o] = await Promise.all([api("custPayOrder", Object.assign({ no }, bill), 45000), loadRzp()]);
+    const o = await api("custPayOrder", Object.assign({ no }, bill), 45000);
+    // After checkout, ask our server to check the payment with the gateway itself, then show the same waiting and finish flow
+    const confirmPaid = async (payload, gwName) => {
+      btn.innerHTML = '<span class="spin"></span> Confirming payment…'; msg.className = "msg"; msg.textContent = "Confirming your payment with " + gwName + "…";
+      let bar = box.querySelector(".pay-bar"); if (!bar) { bar = document.createElement("div"); bar.className = "pay-bar"; bar.innerHTML = "<i></i>"; msg.after(bar); }
+      const nb = box.querySelector(`[data-payno="${CSS.escape(no)}"]`); if (nb) nb.disabled = true;
+      const timers = [[4000, "Still confirming. Please do not close this page…"], [12000, "This is taking a little longer. Your money is safe, please keep this page open…"]].map(([t, m]) => setTimeout(() => { msg.textContent = m; }, t));
+      try {
+        await api("custPayVerify", Object.assign({ no, defer: true }, payload), 60000);
+        const bk = ((data && data.bookings) || []).find(x => x.no === no); if (bk) bk.pay = Object.assign({}, bk.pay, { state: "paid" });
+        toast("Payment received. Your GST invoice will be emailed after your trip is delivered.");
+        renderBookings();
+        api("custPayFinish", { no }, 90000).catch(() => {}).then(() => loadHome());   // invoice and messages are prepared in the background
+      } catch (err) {
+        if (err.code === "notpaid") { fail("The payment was not completed. You can try again."); reset(); const b2 = box.querySelector(".pay-bar"); if (b2) b2.remove(); if (nb) nb.disabled = false; }
+        else { toast(err.message); await loadHome(); }
+      }
+      finally { timers.forEach(clearTimeout); }
+    };
+    if (o.gateway === "cashfree") {
+      await loadCf();
+      const cf = window.Cashfree({ mode: o.mode === "sandbox" ? "sandbox" : "production" });
+      let r = null; try { r = await cf.checkout({ paymentSessionId: o.sessionId, redirectTarget: "_modal" }); } catch (e) {}
+      if (r && r.error && !(r.paymentDetails)) {
+        // closed or failed inside the window: still ask the server, because the payment may have gone through
+        btn.innerHTML = '<span class="spin"></span> Checking payment…';
+      }
+      await confirmPaid({ orderId: o.orderId }, "Cashfree");
+      return;
+    }
+    await loadRzp();
     const rz = new window.Razorpay({ key: o.keyId, amount: o.amount, currency: o.currency, name: o.name, description: o.description, order_id: o.orderId, prefill: o.prefill, theme: { color: "#2B6CB0" },
       modal: { ondismiss: reset },
-      handler: async resp => {
-        btn.innerHTML = '<span class="spin"></span> Confirming payment…'; msg.className = "msg"; msg.textContent = "Confirming your payment with Razorpay…";
-        let bar = box.querySelector(".pay-bar"); if (!bar) { bar = document.createElement("div"); bar.className = "pay-bar"; bar.innerHTML = "<i></i>"; msg.after(bar); }
-        const nb = box.querySelector(`[data-payno="${CSS.escape(no)}"]`); if (nb) nb.disabled = true;
-        const timers = [[4000, "Still confirming. Please do not close this page…"], [12000, "This is taking a little longer. Your money is safe, please keep this page open…"]].map(([t, m]) => setTimeout(() => { msg.textContent = m; }, t));
-        try {
-          await api("custPayVerify", { no, orderId: resp.razorpay_order_id, payId: resp.razorpay_payment_id, signature: resp.razorpay_signature, defer: true }, 60000);
-          const bk = ((data && data.bookings) || []).find(x => x.no === no); if (bk) bk.pay = Object.assign({}, bk.pay, { state: "paid" });
-          toast("Payment received. Your GST invoice will be emailed after your trip is delivered.");
-          renderBookings();
-          api("custPayFinish", { no }, 90000).catch(() => {}).then(() => loadHome());   // invoice and messages are prepared in the background
-        } catch (err) { toast(err.message); await loadHome(); }
-        finally { timers.forEach(clearTimeout); }
-      } });
+      handler: resp => confirmPaid({ orderId: resp.razorpay_order_id, payId: resp.razorpay_payment_id, signature: resp.razorpay_signature }, "Razorpay") });
     rz.on("payment.failed", r => { fail((r && r.error && r.error.description) || "The payment did not go through. You can try again."); reset(); });
     rz.open();
   } catch (err) { if (err.code !== "auth") fail(err.message); reset(); }
@@ -1034,12 +1056,19 @@ $("bCsv").onclick = () => {
 /* ---------- start ---------- */
 (function start() {
   try { const q = new URLSearchParams(location.search), bk = q.get("booking"); if (bk && /^[A-Za-z0-9-]{3,24}$/.test(bk)) pendingFocus = bk.toUpperCase(); } catch (e) {}
+  // Back from a bank or UPI app after a Cashfree payment: confirm it with the server, then clean the address
+  let cfBack = null;
+  try { const q = new URLSearchParams(location.search), o = q.get("cf_order"), bk = q.get("booking"); if (o && bk && /^[A-Za-z0-9_-]{3,45}$/.test(o)) cfBack = { no: bk.toUpperCase(), orderId: o }; if (o) history.replaceState(null, "", location.pathname); } catch (e) {}
   draft = loadDraft();
   if (!token) { showSignin(""); return; }
   try { const v = sessionStorage.getItem("atPortal.view"); if (v === "book" || v === "bookings" || v === "ship") { view = v; viewAuto = false; } } catch (e) {}
   if (draft) { view = "book"; viewAuto = false; }
   if (pendingFocus) { view = "bookings"; viewAuto = false; }
   startApp(false);
+  if (cfBack) (async () => {
+    try { await api("custPayVerify", { no: cfBack.no, orderId: cfBack.orderId, defer: true }, 60000); toast("Payment received. Your GST invoice will be emailed after your trip is delivered."); api("custPayFinish", { no: cfBack.no }, 90000).catch(() => {}).then(() => loadHome()); }
+    catch (err) { if (err.code !== "notpaid" && err.code !== "auth") toast(err.message); }
+  })();
 })();
 </script>
 </body>
