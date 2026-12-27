@@ -217,6 +217,9 @@ h2.vh{font:700 32px/1.1 var(--cond);margin:0 0 6px}
 .est b{display:block;margin-top:2px;font-family:var(--cond);font-size:30px;line-height:1.1;color:var(--ink)}
 .promo{margin:14px 0 0}.promo-row{display:flex;gap:8px}.promo-row input{flex:1;min-width:0;text-transform:uppercase}.promo .ok{color:var(--ok,#1a7f45);font-weight:600}.promo .bad{color:var(--err,#b3261e)}.pay-off{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:#e3f6ea;color:#14663a;font-size:12px;font-weight:700}
 .est s.was{font-size:.62em;font-weight:600;color:var(--muted);margin-right:6px}.est .pay-off{margin:4px 0 0}
+.mob-in{display:flex;align-items:stretch}.mob-pre{display:inline-flex;align-items:center;padding:0 12px;border:1.5px solid var(--line,#d9e0ea);border-right:0;border-radius:12px 0 0 12px;background:#f3f5f9;font-weight:700;color:var(--muted,#566)}.mob-in input{flex:1;min-width:0;border-radius:0 12px 12px 0!important}
+.mob-card{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:0 0 16px;padding:14px 18px;border-radius:14px;background:#eef4ff;border:1px solid #c7d8f5}.mob-card>div:first-child{flex:1 1 240px}.mob-card b{display:block}.mob-card span{font-size:14px;color:var(--muted,#566)}.mob-card form{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.mob-card .mob-in{width:220px}.mob-code{width:150px;padding:10px 12px;border:1.5px solid var(--line,#d9e0ea);border-radius:12px;font:700 18px var(--cond,inherit);letter-spacing:.2em;text-align:center}.mob-card .hint{flex-basis:100%;margin:0}.mob-card .hint.ok{color:#14663a;font-weight:600}.mob-card .hint.bad{color:#b3261e}.mob-skip{font-size:13px}
+.acct-card{max-width:640px;margin:0 0 16px;padding:18px 20px;border-radius:16px;background:var(--card,#fff);border:1px solid var(--line,#e1e6ee)}.acct-card h3{margin:0 0 10px;font-size:17px}.acct-dl{margin:0 0 12px;display:grid;gap:8px}.acct-dl>div{display:flex;flex-wrap:wrap;gap:4px 14px}.acct-dl dt{min-width:110px;color:var(--muted,#566);font-size:14px}.acct-dl dd{margin:0;font-weight:600;overflow-wrap:anywhere}.acb{display:inline-block;margin-left:6px;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:700}.acb.ok{background:#e3f6ea;color:#14663a}.acb.no{background:#fdecc8;color:#7a4b00}.acct-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.acct-row input[type=email]{flex:1 1 240px;min-width:0;padding:10px 12px;border:1.5px solid var(--line,#d9e0ea);border-radius:12px}.notif-list{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}.notif-list li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 12px;border-radius:10px;background:var(--bg2,#f3f5f9);overflow-wrap:anywhere}.acct-card .hint.ok{color:#14663a;font-weight:600}.acct-card .hint.bad{color:#b3261e}
 .est small{display:block;margin-top:6px;font-size:13px;line-height:1.4;color:var(--muted)}
 .draft-bar b{color:var(--ok)}
 .note-box.bad{background:var(--bad-bg);color:var(--ink)}
@@ -319,9 +322,29 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:6px 22px;padding-top:16px;padding-b
   </div>
   <div class="si-card">
     <h2 id="siTitle">Sign in</h2>
-    <form id="fEmail" novalidate>
+    <form id="fMobile" novalidate>
+      <label class="fld"><span>Mobile number</span><div class="mob-in"><span class="mob-pre">+91</span><input id="inMobile" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="14" placeholder="98765 43210" required></div></label>
+      <button class="btn primary" type="submit" id="bSms">Send OTP by SMS</button>
+      <div class="si-alt"><button type="button" class="link" id="bToEmail">Use email instead</button></div>
+      <p class="rc-note"><a href="../privacy.html#recaptcha" target="_blank" rel="noopener">Protected by reCAPTCHA</a></p>
+    </form>
+    <form id="fSmsCode" novalidate hidden>
+      <p class="msg" id="smsTo"></p>
+      <label class="fld"><span>6-digit code</span><input id="inSms" class="code-in" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required></label>
+      <button class="btn primary" type="submit" id="bSmsVerify">Sign in</button>
+      <div class="si-alt"><button type="button" class="link" id="bSmsResend">Send a new code</button><button type="button" class="link" id="bSmsOther">Use a different number</button><button type="button" class="link" id="bSmsEmail">Use email instead</button></div>
+    </form>
+    <form id="fSignup" novalidate hidden>
+      <p class="msg">Your mobile number is verified. Tell us who you are, so we can send your bills and LR copies.</p>
+      <label class="fld"><span>Your name</span><input id="suName" autocomplete="name" maxlength="80" required></label>
+      <label class="fld"><span>Company <i>(optional)</i></span><input id="suCompany" autocomplete="organization" maxlength="100"></label>
+      <label class="fld"><span>Email</span><input id="suEmail" type="email" inputmode="email" autocomplete="email" placeholder="name@company.com" required></label>
+      <button class="btn primary" type="submit" id="bSignup">Continue</button>
+    </form>
+    <form id="fEmail" novalidate hidden>
       <label class="fld"><span>Work email</span><input id="inEmail" type="email" inputmode="email" autocomplete="email" placeholder="name@company.com" required></label>
       <button class="btn primary" type="submit" id="bSend">Send sign-in code</button>
+      <div class="si-alt"><button type="button" class="link" id="bToMobile">Use mobile number instead</button></div>
       <p class="rc-note"><a href="../privacy.html#recaptcha" target="_blank" rel="noopener">Protected by reCAPTCHA</a></p>
     </form>
     <form id="fCode" novalidate hidden>
@@ -343,11 +366,30 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:6px 22px;padding-top:16px;padding-b
 </main>
 
 <main class="wrap app" id="app" hidden>
+  <section class="mob-card vf-card" id="vfCard" hidden aria-label="Verify your email">
+    <div><b>Please verify your email</b><span>Confirm <span id="vfEmail"></span> once, so we know your bills, LR copies and booking updates reach you.</span></div>
+    <button type="button" class="btn sm primary" id="vfGo">Verify now</button>
+  </section>
+  <section class="mob-card" id="mobCard" hidden aria-label="Add your mobile number">
+    <div><b>Sign in faster with your mobile</b><span>Add your mobile number and next time you can sign in with an SMS code.</span></div>
+    <form id="fMobAdd" novalidate>
+      <div class="mob-in"><span class="mob-pre">+91</span><input id="maMobile" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="14" placeholder="98765 43210" aria-label="Mobile number"></div>
+      <button class="btn sm primary" type="submit" id="maSend">Send code</button>
+    </form>
+    <form id="fMobCode" novalidate hidden>
+      <input id="maCode" class="mob-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" aria-label="6-digit code">
+      <button class="btn sm primary" type="submit" id="maVerify">Verify</button>
+      <button type="button" class="link" id="maBack">Change number</button>
+    </form>
+    <p class="hint" id="maMsg" role="status" aria-live="polite"></p>
+    <button type="button" class="link mob-skip" id="maSkip">Not now</button>
+  </section>
   <div class="bar">
     <div class="tabs" role="tablist" aria-label="Portal sections">
       <button type="button" role="tab" id="tBook" aria-controls="vBook" aria-selected="false">Book a vehicle</button>
       <button type="button" role="tab" id="tBookings" aria-controls="vBookings" aria-selected="false">Bookings <em id="nOpen"></em></button>
       <button type="button" role="tab" id="tShip" aria-controls="vShip" aria-selected="false">Shipments</button>
+      <button type="button" role="tab" id="tAcct" aria-controls="vAcct" aria-selected="false">Account</button>
     </div>
     <span class="spacer"></span>
     <span class="updated" id="updated" role="status" aria-live="polite"></span>
@@ -433,6 +475,33 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:6px 22px;padding-top:16px;padding-b
     <div class="list" id="bkList"></div>
   </section>
 
+  <section id="vAcct" role="tabpanel" aria-labelledby="tAcct" hidden>
+    <h2 class="vh">Account</h2>
+    <p class="vsub">How you sign in, and who else gets your emails.</p>
+    <div class="acct-card">
+      <h3>Sign in</h3>
+      <dl class="acct-dl">
+        <div><dt>Company</dt><dd id="acCo"></dd></div>
+        <div><dt>Login email</dt><dd><span id="acEmail"></span> <span class="acb" id="acEmailBadge"></span></dd></div>
+        <div><dt>Mobile</dt><dd><span id="acMob"></span> <button type="button" class="link" id="acMobAdd" hidden>Add mobile number</button></dd></div>
+      </dl>
+      <div id="acVerify" hidden>
+        <p class="hint">Verify your login email once. We send a 6-digit code to it.</p>
+        <form id="fVf" novalidate class="acct-row"><button class="btn sm primary" type="submit" id="vfSend">Send code to my email</button></form>
+        <form id="fVfCode" novalidate class="acct-row" hidden><input id="vfCode" class="mob-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" aria-label="6-digit code"><button class="btn sm primary" type="submit" id="vfVerify">Verify</button><button type="button" class="link" id="vfResend">Send a new code</button></form>
+        <p class="hint" id="vfMsg" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="acct-card">
+      <h3>Notification emails</h3>
+      <p class="hint">Your login email always gets booking, payment and shipment emails. Add more emails here (for example your accounts or dispatch team) and they get a copy. Each email is confirmed with a code. You can add up to 5.</p>
+      <ul class="notif-list" id="notifList"></ul>
+      <form id="fNotif" novalidate class="acct-row"><input id="nfEmail" type="email" inputmode="email" autocomplete="off" placeholder="name@company.com" aria-label="Notification email"><button class="btn sm primary" type="submit" id="nfSend">Send code</button></form>
+      <form id="fNotifCode" novalidate class="acct-row" hidden><input id="nfCode" class="mob-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" aria-label="6-digit code"><button class="btn sm primary" type="submit" id="nfVerify">Add email</button><button type="button" class="link" id="nfBack">Change email</button></form>
+      <p class="hint" id="nfMsg" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
   <section id="vShip" role="tabpanel" aria-labelledby="tShip" hidden>
     <h2 class="vh">Shipments</h2>
     <p class="vsub">Every shipment of your company with Aditya Transport in the last 12 months, including deliveries to you.</p>
@@ -505,20 +574,24 @@ async function api(action, body, ms) {
   let j; try { j = await r.json(); } catch (e) { throw new Error("Something went wrong. Please try again, or call " + OFFICE.phone + "."); }
   if (!j.ok) {
     const err = Object.assign(new Error(j.error || "Something went wrong."), { code: j.code });
-    if (j.code === "auth" && action !== "custCode" && action !== "custVerify") signOut("Please sign in again.");
+    if (j.code === "auth" && !["custCode", "custVerify", "custSmsCode", "custSmsVerify", "custSmsSignup"].includes(action)) signOut("Please sign in again.");
     throw err;
   }
   return j;
 }
 
 /* ---------- sign in ---------- */
+const SI_STEPS = ["fMobile", "fSmsCode", "fSignup", "fEmail", "fCode"];
+function step(n, title) { SI_STEPS.forEach(x => { $(x).hidden = x !== n; }); if (title) $("siTitle").textContent = title; siMsg(""); }
+function normMob(v) { let d = String(v || "").replace(/\D/g, ""); if (d.length === 12 && d.startsWith("91")) d = d.slice(2); else if (d.length === 11 && d[0] === "0") d = d.slice(1); return /^[6-9]\d{9}$/.test(d) ? d : ""; }
 function siMsg(t, kind) { const m = $("siMsg"); m.textContent = t || ""; m.className = "msg" + (kind ? " " + kind : ""); }
 function showSignin(msg, kind) {
   $("app").hidden = true; $("who").hidden = true; $("homeLink").hidden = false; $("signin").hidden = false;
-  $("fCode").hidden = true; $("fEmail").hidden = false; $("siTitle").textContent = "Sign in";
+  step("fMobile", "Sign in");
   if (email) $("inEmail").value = email;
+  const sm = store.get("mobile"); if (sm && !$("inMobile").value) $("inMobile").value = sm;
   siMsg(msg || "", kind || (msg ? "err" : ""));
-  setTimeout(() => { try { $("inEmail").focus({ preventScroll: true }); } catch (e) {} }, 30);
+  setTimeout(() => { try { $("inMobile").focus({ preventScroll: true }); } catch (e) {} }, 30);
 }
 function resendTick() {
   const s = Math.ceil((resendAt - Date.now()) / 1000), b = $("bResend");
@@ -532,7 +605,7 @@ async function sendCode() {
   try {
     await api("custCode", { email: em, rc: await rcToken("signin_code") }, 40000);
     email = em; store.set("email", em);
-    $("fEmail").hidden = true; $("fCode").hidden = false; $("siTitle").textContent = "Check your email";
+    step("fCode", "Check your email");
     $("codeTo").textContent = `If ${em} is registered with us, a 6-digit code is on its way. It can take a minute; check the spam folder too.`;
     $("inCode").value = ""; resendAt = Date.now() + 30000; resendTick(); setTimeout(() => $("inCode").focus(), 30);
   } catch (e) { siMsg(e.message, "err"); }
@@ -545,7 +618,7 @@ $("bResend").onclick = async () => {
   try { await api("custCode", { email, rc: await rcToken("signin_code") }, 40000); siMsg("A new code is on its way.", "ok"); resendAt = Date.now() + 30000; resendTick(); }
   catch (e) { siMsg(e.message, "err"); b.disabled = false; }
 };
-$("bOther").onclick = () => { $("fCode").hidden = true; $("fEmail").hidden = false; $("siTitle").textContent = "Sign in"; siMsg(""); $("inEmail").select(); };
+$("bOther").onclick = () => { step("fEmail", "Sign in with email"); $("inEmail").select(); };
 $("inCode").addEventListener("input", () => { const v = $("inCode").value.replace(/\D/g, "").slice(0, 6); $("inCode").value = v; if (v.length === 6) { const f = $("fCode"); if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event("submit", { cancelable: true })); } });
 $("fCode").addEventListener("submit", async e => {
   e.preventDefault();
@@ -559,6 +632,145 @@ $("fCode").addEventListener("submit", async e => {
   } catch (err) { siMsg(err.message, "err"); $("inCode").select(); }
   finally { b.disabled = false; b.textContent = "Sign in"; }
 });
+/* ---------- sign in with a mobile number (SMS code) ---------- */
+let mob = "", signupTok = "", smsResendAt = 0;
+function smsTick() {
+  const s = Math.ceil((smsResendAt - Date.now()) / 1000), b = $("bSmsResend");
+  if (s > 0) { b.disabled = true; b.textContent = `Send a new code in ${s}s`; setTimeout(smsTick, 1000); } else { b.disabled = false; b.textContent = "Send a new code"; }
+}
+function signedIn(j) {
+  token = j.token; email = String((j.account && j.account.email) || email || "").toLowerCase(); store.set("token", token); store.set("email", email);
+  data = { account: j.account }; $("signin").hidden = true; startApp(true);
+}
+async function sendSms(again) {
+  const m = again ? mob : normMob($("inMobile").value);
+  if (!m) { siMsg("Enter your 10-digit mobile number.", "err"); $("inMobile").focus(); return; }
+  const b = again ? $("bSmsResend") : $("bSms"), old = b.textContent; b.disabled = true; if (!again) b.textContent = "Sending code…"; siMsg("");
+  try {
+    const j = await api("custSmsCode", { mobile: m, rc: await rcToken("sms_code") }, 40000);
+    mob = m; store.set("mobile", m);
+    if (again) siMsg("A new code is on its way.", "ok");
+    else { step("fSmsCode", "Enter the SMS code"); $("inSms").value = ""; setTimeout(() => $("inSms").focus(), 30); }
+    $("smsTo").textContent = j.message || `A 6-digit code has been sent by SMS to +91 ${m}.`;
+    smsResendAt = Date.now() + 60000; smsTick();
+  } catch (e) {
+    siMsg(e.message, "err");
+    if (again) { b.disabled = false; b.textContent = old; }
+  } finally { if (!again) { b.disabled = false; b.textContent = "Send OTP by SMS"; } }
+}
+$("inMobile").addEventListener("focus", rcLoad, { once: true });
+$("fMobile").addEventListener("submit", e => { e.preventDefault(); sendSms(false); });
+$("bSmsResend").onclick = () => sendSms(true);
+$("bSmsOther").onclick = () => { step("fMobile", "Sign in"); $("inMobile").select(); };
+$("bToEmail").onclick = $("bSmsEmail").onclick = () => { step("fEmail", "Sign in with email"); $("inEmail").focus(); };
+$("bToMobile").onclick = () => { step("fMobile", "Sign in"); $("inMobile").focus(); };
+$("inSms").addEventListener("input", () => { const v = $("inSms").value.replace(/\D/g, "").slice(0, 6); $("inSms").value = v; if (v.length === 6) { const f = $("fSmsCode"); if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event("submit", { cancelable: true })); } });
+$("fSmsCode").addEventListener("submit", async e => {
+  e.preventDefault();
+  const code = $("inSms").value.replace(/\D/g, "");
+  if (code.length !== 6) { siMsg("Enter the 6-digit code from the SMS.", "err"); return; }
+  const b = $("bSmsVerify"); if (b.disabled) return; b.disabled = true; b.textContent = "Signing in…"; siMsg("");
+  try {
+    const j = await api("custSmsVerify", { mobile: mob, code }, 40000);
+    if (j.needEmail) { signupTok = j.signup; step("fSignup", "Almost done"); setTimeout(() => $("suName").focus(), 30); }
+    else signedIn(j);
+  } catch (err) { siMsg(err.message, "err"); $("inSms").select(); }
+  finally { b.disabled = false; b.textContent = "Sign in"; }
+});
+$("fSignup").addEventListener("submit", async e => {
+  e.preventDefault();
+  const name = $("suName").value.trim(), company = $("suCompany").value.trim(), em = $("suEmail").value.trim().toLowerCase();
+  if (name.length < 2) { siMsg("Enter your name.", "err"); $("suName").focus(); return; }
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { siMsg("Enter your email, like name@company.com. We send bills and LR copies there.", "err"); $("suEmail").focus(); return; }
+  const b = $("bSignup"); if (b.disabled) return; b.disabled = true; b.textContent = "Setting up…"; siMsg("");
+  try { signedIn(await api("custSmsSignup", { signup: signupTok, name, company, email }, 40000)); }
+  catch (err) {
+    if (err.code === "expired" || err.code === "taken") { step("fMobile", "Sign in"); siMsg(err.message, "err"); } else siMsg(err.message, "err");
+  } finally { b.disabled = false; b.textContent = "Continue"; }
+});
+
+/* ---------- add a mobile number after signing in with email ---------- */
+let maMob = "";
+function maMsg(t, kind) { const m = $("maMsg"); m.textContent = t || ""; m.className = "hint" + (kind ? " " + kind : ""); }
+function renderMobCard() {
+  const a = (data && data.account) || {}; let skip = false; try { skip = sessionStorage.getItem("atMobSkip") === "1"; } catch (e) {}
+  $("mobCard").hidden = !(data && data.account && a.mobLinked === 0) || skip;
+}
+$("maSkip").onclick = () => { try { sessionStorage.setItem("atMobSkip", "1"); } catch (e) {} $("mobCard").hidden = true; };
+$("fMobAdd").addEventListener("submit", async e => {
+  e.preventDefault();
+  const m = normMob($("maMobile").value); if (!m) { maMsg("Enter your 10-digit mobile number.", "bad"); return; }
+  const b = $("maSend"); b.disabled = true; maMsg("");
+  try { const j = await api("custMobCode", { mobile: m }, 40000); maMob = m; $("fMobAdd").hidden = true; $("fMobCode").hidden = false; $("maCode").value = ""; $("maCode").focus(); maMsg(j.message || "Code sent by SMS.", "ok"); }
+  catch (err) { maMsg(err.message, "bad"); } finally { b.disabled = false; }
+});
+$("maBack").onclick = () => { $("fMobCode").hidden = true; $("fMobAdd").hidden = false; maMsg(""); $("maMobile").select(); };
+$("maCode").addEventListener("input", () => { const v = $("maCode").value.replace(/\D/g, "").slice(0, 6); $("maCode").value = v; if (v.length === 6) { const f = $("fMobCode"); if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event("submit", { cancelable: true })); } });
+$("fMobCode").addEventListener("submit", async e => {
+  e.preventDefault();
+  const code = $("maCode").value.replace(/\D/g, ""); if (code.length !== 6) { maMsg("Enter the 6-digit code.", "bad"); return; }
+  const b = $("maVerify"); if (b.disabled) return; b.disabled = true; maMsg("");
+  try {
+    const j = await api("custMobVerify", { mobile: maMob, code }, 40000);
+    data.account = j.account; store.set("mobile", maMob); maMsg("Mobile number added. Next time you can sign in with an SMS code.", "ok");
+    $("fMobCode").hidden = true; $("maSkip").hidden = true; setTimeout(() => { $("mobCard").hidden = true; }, 3500);
+  } catch (err) { maMsg(err.message, "bad"); $("maCode").select(); } finally { b.disabled = false; }
+});
+
+/* ---------- Account tab: verify the login email, notification emails ---------- */
+const esc2 = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function setMsg(id, t, kind) { const m = $(id); m.textContent = t || ""; m.className = "hint" + (kind ? " " + kind : ""); }
+function renderAcct() {
+  const a = (data && data.account) || {};
+  $("acCo").textContent = a.company || ""; $("acEmail").textContent = a.email || email;
+  const ok = a.emailVerified !== false; $("acEmailBadge").textContent = ok ? "Verified" : "Not verified"; $("acEmailBadge").className = "acb " + (ok ? "ok" : "no");
+  $("acVerify").hidden = ok;
+  const m = String(a.mobile || "").replace(/\D/g, "").slice(-10);
+  $("acMob").textContent = a.mobLinked ? (m ? "+91 " + m.slice(0, 5) + " " + m.slice(5) + " (SMS sign-in on)" : "SMS sign-in on") : (m ? "+91 " + m.slice(0, 5) + " " + m.slice(5) + " (not set up for SMS sign-in)" : "Not added");
+  $("acMobAdd").hidden = !!a.mobLinked;
+  const list = a.notifEmails || [];
+  $("notifList").innerHTML = list.length ? list.map(e => `<li><span>${esc2(e)}</span><button type="button" class="link" data-rm="${esc2(e)}">Remove</button></li>`).join("") : `<li><span>No extra emails added yet.</span></li>`;
+  $("fNotif").hidden = list.length >= 5 || !$("fNotifCode").hidden;
+  const vf = $("vfCard"); vf.hidden = ok; $("vfEmail").textContent = a.email || email;
+}
+$("vfGo").onclick = () => { viewAuto = false; setView("acct"); renderAcct(); };
+$("acMobAdd").onclick = () => { try { sessionStorage.removeItem("atMobSkip"); } catch (e) {} const a = (data && data.account) || {}; $("mobCard").hidden = false; setView("book"); window.scrollTo({ top: 0 }); $("maMobile").focus(); };
+async function vfSend(again) {
+  const b = $("vfSend"); b.disabled = true; setMsg("vfMsg", "");
+  try { const j = await api("custEmailCode", {}, 40000); $("fVf").hidden = true; $("fVfCode").hidden = false; $("vfCode").value = ""; $("vfCode").focus(); setMsg("vfMsg", j.message || "Code sent.", "ok"); }
+  catch (e) { setMsg("vfMsg", e.message, "bad"); } finally { b.disabled = false; }
+}
+$("fVf").addEventListener("submit", e => { e.preventDefault(); vfSend(); });
+$("vfResend").onclick = async () => { setMsg("vfMsg", ""); try { const j = await api("custEmailCode", {}, 40000); setMsg("vfMsg", j.message || "A new code is on its way.", "ok"); } catch (e) { setMsg("vfMsg", e.message, "bad"); } };
+$("vfCode").addEventListener("input", () => { const v = $("vfCode").value.replace(/\D/g, "").slice(0, 6); $("vfCode").value = v; if (v.length === 6) { const f = $("fVfCode"); if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event("submit", { cancelable: true })); } });
+$("fVfCode").addEventListener("submit", async e => {
+  e.preventDefault(); const code = $("vfCode").value.replace(/\D/g, ""); if (code.length !== 6) { setMsg("vfMsg", "Enter the 6-digit code.", "bad"); return; }
+  const b = $("vfVerify"); if (b.disabled) return; b.disabled = true;
+  try { const j = await api("custEmailVerify", { code }, 40000); data.account = j.account; setMsg("vfMsg", "Email verified. Thank you.", "ok"); $("fVfCode").hidden = true; $("fVf").hidden = false; renderAcct(); }
+  catch (err) { setMsg("vfMsg", err.message, "bad"); $("vfCode").select(); } finally { b.disabled = false; }
+});
+let nfMail = "";
+$("fNotif").addEventListener("submit", async e => {
+  e.preventDefault(); const em = $("nfEmail").value.trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { setMsg("nfMsg", "Enter a valid email address.", "bad"); return; }
+  const b = $("nfSend"); b.disabled = true; setMsg("nfMsg", "");
+  try { const j = await api("custNotifCode", { email: em }, 40000); nfMail = em; $("fNotif").hidden = true; $("fNotifCode").hidden = false; $("nfCode").value = ""; $("nfCode").focus(); setMsg("nfMsg", j.message || "Code sent.", "ok"); }
+  catch (err) { setMsg("nfMsg", err.message, "bad"); } finally { b.disabled = false; }
+});
+$("nfBack").onclick = () => { $("fNotifCode").hidden = true; $("fNotif").hidden = false; setMsg("nfMsg", ""); $("nfEmail").select(); };
+$("nfCode").addEventListener("input", () => { const v = $("nfCode").value.replace(/\D/g, "").slice(0, 6); $("nfCode").value = v; if (v.length === 6) { const f = $("fNotifCode"); if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event("submit", { cancelable: true })); } });
+$("fNotifCode").addEventListener("submit", async e => {
+  e.preventDefault(); const code = $("nfCode").value.replace(/\D/g, ""); if (code.length !== 6) { setMsg("nfMsg", "Enter the 6-digit code.", "bad"); return; }
+  const b = $("nfVerify"); if (b.disabled) return; b.disabled = true;
+  try { const j = await api("custNotifVerify", { email: nfMail, code }, 40000); data.account = j.account; $("fNotifCode").hidden = true; $("nfEmail").value = ""; setMsg("nfMsg", nfMail + " added. It now gets a copy of your emails.", "ok"); renderAcct(); }
+  catch (err) { setMsg("nfMsg", err.message, "bad"); $("nfCode").select(); } finally { b.disabled = false; }
+});
+$("notifList").addEventListener("click", async e => {
+  const b = e.target.closest("[data-rm]"); if (!b) return; b.disabled = true;
+  try { const j = await api("custNotifRemove", { email: b.dataset.rm }, 40000); data.account = j.account; setMsg("nfMsg", "Removed.", "ok"); renderAcct(); }
+  catch (err) { setMsg("nfMsg", err.message, "bad"); b.disabled = false; }
+});
+
 function signOut(msg) {
   if (email) store.del("cache." + email);
   token = ""; data = null; store.del("token"); view = "";
@@ -594,6 +806,7 @@ function renderAll() {
   $("whoCo").textContent = a.company || ""; $("whoEmail").textContent = a.email || email;
   const open = ((data && data.bookings) || []).filter(b => ["Requested", "Accepted", "Partly placed", "Placed", "In transit"].includes(b.stage)).length;
   $("nOpen").textContent = open ? String(open) : "";
+  renderMobCard(); renderAcct();
   fillForm();
   if (draft && !draftApplied) { draftApplied = true; applyDraft(); }
   renderBookings(); renderShips();
@@ -602,17 +815,18 @@ function renderAll() {
 }
 function setView(v, quiet) {
   view = v;
-  [["book", "tBook", "vBook"], ["bookings", "tBookings", "vBookings"], ["ship", "tShip", "vShip"]].forEach(([k, t, p]) => { $(t).setAttribute("aria-selected", String(k === v)); $(p).hidden = k !== v; });
+  [["book", "tBook", "vBook"], ["bookings", "tBookings", "vBookings"], ["ship", "tShip", "vShip"], ["acct", "tAcct", "vAcct"]].forEach(([k, t, p]) => { $(t).setAttribute("aria-selected", String(k === v)); $(p).hidden = k !== v; });
   try { sessionStorage.setItem("atPortal.view", v); } catch (e) {}
   if (!quiet) window.scrollTo({ top: 0 });
 }
 $("tBook").onclick = () => { viewAuto = false; setView("book"); };
 $("tBookings").onclick = () => { viewAuto = false; setView("bookings"); };
 $("tShip").onclick = () => { viewAuto = false; setView("ship"); };
+$("tAcct").onclick = () => { viewAuto = false; setView("acct"); renderAcct(); };
 document.querySelector(".tabs").addEventListener("keydown", e => {
   if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-  const ids = ["tBook", "tBookings", "tShip"], i = ids.indexOf(document.activeElement.id); if (i < 0) return;
-  const n = ids[(i + (e.key === "ArrowRight" ? 1 : 2)) % 3]; $(n).focus(); $(n).click();
+  const ids = ["tBook", "tBookings", "tShip", "tAcct"], i = ids.indexOf(document.activeElement.id); if (i < 0) return;
+  const n = ids[(i + (e.key === "ArrowRight" ? 1 : 3)) % 4]; $(n).focus(); $(n).click();
 });
 
 /* ---------- booking started on the home page ---------- */
@@ -1118,7 +1332,7 @@ $("bCsv").onclick = () => {
   try { const q = new URLSearchParams(location.search), o = q.get("cf_order"), bk = q.get("booking"); if (o && bk && /^[A-Za-z0-9_-]{3,45}$/.test(o)) cfBack = { no: bk.toUpperCase(), orderId: o }; if (o) history.replaceState(null, "", location.pathname); } catch (e) {}
   draft = loadDraft();
   if (!token) { showSignin(""); return; }
-  try { const v = sessionStorage.getItem("atPortal.view"); if (v === "book" || v === "bookings" || v === "ship") { view = v; viewAuto = false; } } catch (e) {}
+  try { const v = sessionStorage.getItem("atPortal.view"); if (v === "book" || v === "bookings" || v === "ship" || v === "acct") { view = v; viewAuto = false; } } catch (e) {}
   if (draft) { view = "book"; viewAuto = false; }
   if (pendingFocus) { view = "bookings"; viewAuto = false; }
   startApp(false);
