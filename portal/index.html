@@ -218,8 +218,9 @@ h2.vh{font:700 32px/1.1 var(--cond);margin:0 0 6px}
 .promo{margin:14px 0 0}.promo-row{display:flex;gap:8px}.promo-row input{flex:1;min-width:0;text-transform:uppercase}.promo .ok{color:var(--ok,#1a7f45);font-weight:600}.promo .bad{color:var(--err,#b3261e)}.pay-off{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:#e3f6ea;color:#14663a;font-size:12px;font-weight:700}
 .est s.was{font-size:.62em;font-weight:600;color:var(--muted);margin-right:6px}.est .pay-off{margin:4px 0 0}
 .mob-in{display:flex;align-items:stretch}.mob-pre{display:inline-flex;align-items:center;padding:0 12px;border:1.5px solid var(--line,#d9e0ea);border-right:0;border-radius:12px 0 0 12px;background:#f3f5f9;font-weight:700;color:var(--muted,#566)}.mob-in input{flex:1;min-width:0;border-radius:0 12px 12px 0!important}
-.mob-card{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:0 0 16px;padding:14px 18px;border-radius:14px;background:#eef4ff;border:1px solid #c7d8f5}.mob-card>div:first-child{flex:1 1 240px}.mob-card b{display:block}.mob-card span{font-size:14px;color:var(--muted,#566)}.mob-card form{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.mob-card .mob-in{width:220px}.mob-code{width:150px;padding:10px 12px;border:1.5px solid var(--line,#d9e0ea);border-radius:12px;font:700 18px var(--cond,inherit);letter-spacing:.2em;text-align:center}.mob-card .hint{flex-basis:100%;margin:0}.mob-card .hint.ok{color:#14663a;font-weight:600}.mob-card .hint.bad{color:#b3261e}.mob-skip{font-size:13px}
+.mob-card{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:0 0 16px;padding:14px 18px;border-radius:14px;background:#eef4ff;border:1px solid #c7d8f5}.mob-card>div:first-child{flex:1 1 240px}.mob-card b{display:block}.mob-card span{font-size:14px;color:var(--muted,#566)}.mob-card form{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.mob-card .mob-in{width:220px}.mob-code{width:150px;padding:10px 12px;border:1.5px solid var(--line,#d9e0ea);border-radius:12px;font:700 18px var(--cond,inherit);letter-spacing:.2em;text-align:center}.mob-card .hint{flex-basis:100%;margin:0}.mob-card .hint.ok{color:#14663a;font-weight:600}.mob-card .hint.bad{color:#b3261e}.mob-card.urgent{background:#fff4d6;border-color:#f0b429;box-shadow:0 0 0 3px rgba(240,180,41,.25)}.mob-card.urgent b{color:#7a4b00;font-size:16px}
 .acct-card{max-width:640px;margin:0 0 16px;padding:18px 20px;border-radius:16px;background:var(--card,#fff);border:1px solid var(--line,#e1e6ee)}.acct-card h3{margin:0 0 10px;font-size:17px}.acct-dl{margin:0 0 12px;display:grid;gap:8px}.acct-dl>div{display:flex;flex-wrap:wrap;gap:4px 14px}.acct-dl dt{min-width:110px;color:var(--muted,#566);font-size:14px}.acct-dl dd{margin:0;font-weight:600;overflow-wrap:anywhere}.acb{display:inline-block;margin-left:6px;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:700}.acb.ok{background:#e3f6ea;color:#14663a}.acb.no{background:#fdecc8;color:#7a4b00}.acct-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.acct-row input[type=email]{flex:1 1 240px;min-width:0;padding:10px 12px;border:1.5px solid var(--line,#d9e0ea);border-radius:12px}.notif-list{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}.notif-list li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 12px;border-radius:10px;background:var(--bg2,#f3f5f9);overflow-wrap:anywhere}.acct-card .hint.ok{color:#14663a;font-weight:600}.acct-card .hint.bad{color:#b3261e}
+@keyframes mshake{0%,100%{transform:none}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}.qc-shake{animation:mshake .5s}
 .est small{display:block;margin-top:6px;font-size:13px;line-height:1.4;color:var(--muted)}
 .draft-bar b{color:var(--ok)}
 .note-box.bad{background:var(--bad-bg);color:var(--ink)}
@@ -370,8 +371,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:6px 22px;padding-top:16px;padding-b
     <div><b>Please verify your email</b><span>Confirm <span id="vfEmail"></span> once, so we know your bills, LR copies and booking updates reach you.</span></div>
     <button type="button" class="btn sm primary" id="vfGo">Verify now</button>
   </section>
-  <section class="mob-card" id="mobCard" hidden aria-label="Add your mobile number">
-    <div><b>Sign in faster with your mobile</b><span>Add your mobile number and next time you can sign in with an SMS code.</span></div>
+  <section class="mob-card urgent" id="mobCard" hidden aria-label="Verify your mobile number">
+    <div><b>Verify your mobile number to book</b><span>We send booking, vehicle and delivery updates on WhatsApp, so we need a verified mobile number. It takes a minute: we send you a 6-digit SMS code. It also lets you sign in with SMS next time.</span></div>
     <form id="fMobAdd" novalidate>
       <div class="mob-in"><span class="mob-pre">+91</span><input id="maMobile" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="14" placeholder="98765 43210" aria-label="Mobile number"></div>
       <button class="btn sm primary" type="submit" id="maSend">Send code</button>
@@ -382,7 +383,6 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:6px 22px;padding-top:16px;padding-b
       <button type="button" class="link" id="maBack">Change number</button>
     </form>
     <p class="hint" id="maMsg" role="status" aria-live="polite"></p>
-    <button type="button" class="link mob-skip" id="maSkip">Not now</button>
   </section>
   <div class="bar">
     <div class="tabs" role="tablist" aria-label="Portal sections">
@@ -483,7 +483,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:6px 22px;padding-top:16px;padding-b
       <dl class="acct-dl">
         <div><dt>Company</dt><dd id="acCo"></dd></div>
         <div><dt>Login email</dt><dd><span id="acEmail"></span> <span class="acb" id="acEmailBadge"></span></dd></div>
-        <div><dt>Mobile</dt><dd><span id="acMob"></span> <button type="button" class="link" id="acMobAdd" hidden>Add mobile number</button></dd></div>
+        <div><dt>Mobile</dt><dd><span id="acMob"></span> <span class="acb" id="acMobBadge"></span> <button type="button" class="link" id="acMobAdd" hidden>Verify mobile number</button></dd></div>
       </dl>
       <div id="acVerify" hidden>
         <p class="hint">Verify your login email once. We send a 6-digit code to it.</p>
@@ -693,10 +693,10 @@ $("fSignup").addEventListener("submit", async e => {
 let maMob = "";
 function maMsg(t, kind) { const m = $("maMsg"); m.textContent = t || ""; m.className = "hint" + (kind ? " " + kind : ""); }
 function renderMobCard() {
-  const a = (data && data.account) || {}; let skip = false; try { skip = sessionStorage.getItem("atMobSkip") === "1"; } catch (e) {}
-  $("mobCard").hidden = !(data && data.account && a.mobLinked === 0) || skip;
+  const a = (data && data.account) || {};
+  $("mobCard").hidden = !(data && data.account && a.mobLinked === 0);
+  if (!$("mobCard").hidden && !$("maMobile").value) { const m = String(a.mobile || "").replace(/\D/g, "").slice(-10); if (m) $("maMobile").value = m; }
 }
-$("maSkip").onclick = () => { try { sessionStorage.setItem("atMobSkip", "1"); } catch (e) {} $("mobCard").hidden = true; };
 $("fMobAdd").addEventListener("submit", async e => {
   e.preventDefault();
   const m = normMob($("maMobile").value); if (!m) { maMsg("Enter your 10-digit mobile number.", "bad"); return; }
@@ -713,7 +713,7 @@ $("fMobCode").addEventListener("submit", async e => {
   try {
     const j = await api("custMobVerify", { mobile: maMob, code }, 40000);
     data.account = j.account; store.set("mobile", maMob); maMsg("Mobile number added. Next time you can sign in with an SMS code.", "ok");
-    $("fMobCode").hidden = true; $("maSkip").hidden = true; setTimeout(() => { $("mobCard").hidden = true; }, 3500);
+    $("fMobCode").hidden = true; setTimeout(() => { $("mobCard").hidden = true; }, 3500);
   } catch (err) { maMsg(err.message, "bad"); $("maCode").select(); } finally { b.disabled = false; }
 });
 
@@ -726,7 +726,8 @@ function renderAcct() {
   const ok = a.emailVerified !== false; $("acEmailBadge").textContent = ok ? "Verified" : "Not verified"; $("acEmailBadge").className = "acb " + (ok ? "ok" : "no");
   $("acVerify").hidden = ok;
   const m = String(a.mobile || "").replace(/\D/g, "").slice(-10);
-  $("acMob").textContent = a.mobLinked ? (m ? "+91 " + m.slice(0, 5) + " " + m.slice(5) + " (SMS sign-in on)" : "SMS sign-in on") : (m ? "+91 " + m.slice(0, 5) + " " + m.slice(5) + " (not set up for SMS sign-in)" : "Not added");
+  $("acMob").textContent = a.mobLinked ? (m ? "+91 " + m.slice(0, 5) + " " + m.slice(5) : "Verified") : (m ? "+91 " + m.slice(0, 5) + " " + m.slice(5) : "Not added");
+  $("acMobBadge").textContent = a.mobLinked ? "Verified" : "Not verified"; $("acMobBadge").className = "acb " + (a.mobLinked ? "ok" : "no");
   $("acMobAdd").hidden = !!a.mobLinked;
   const list = a.notifEmails || [];
   $("notifList").innerHTML = list.length ? list.map(e => `<li><span>${esc2(e)}</span><button type="button" class="link" data-rm="${esc2(e)}">Remove</button></li>`).join("") : `<li><span>No extra emails added yet.</span></li>`;
@@ -734,7 +735,7 @@ function renderAcct() {
   const vf = $("vfCard"); vf.hidden = ok; $("vfEmail").textContent = a.email || email;
 }
 $("vfGo").onclick = () => { viewAuto = false; setView("acct"); renderAcct(); };
-$("acMobAdd").onclick = () => { try { sessionStorage.removeItem("atMobSkip"); } catch (e) {} const a = (data && data.account) || {}; $("mobCard").hidden = false; setView("book"); window.scrollTo({ top: 0 }); $("maMobile").focus(); };
+$("acMobAdd").onclick = () => { renderMobCard(); setView("book"); window.scrollTo({ top: 0 }); $("maMobile").focus(); };
 async function vfSend(again) {
   const b = $("vfSend"); b.disabled = true; setMsg("vfMsg", "");
   try { const j = await api("custEmailCode", {}, 40000); $("fVf").hidden = true; $("fVfCode").hidden = false; $("vfCode").value = ""; $("vfCode").focus(); setMsg("vfMsg", j.message || "Code sent.", "ok"); }
@@ -1067,6 +1068,7 @@ $("fBook").addEventListener("click", e => { if (e.target.closest("button")) form
 $("fBook").addEventListener("submit", async e => {
   e.preventDefault();
   document.querySelectorAll("#fBook [aria-invalid]").forEach(x => x.removeAttribute("aria-invalid"));
+  if (data && data.account && data.account.mobLinked === 0) { renderMobCard(); const c = $("mobCard"); c.scrollIntoView({ block: "center", behavior: "smooth" }); c.classList.remove("qc-shake"); void c.offsetWidth; c.classList.add("qc-shake"); return bookErr("Please verify your mobile number first (the yellow box above). We send booking and vehicle updates on WhatsApp."); }
   const vt = $("b_vehType").value === "__other" ? $("b_vehOther").value.trim() : $("b_vehType").value;
   const b = { loadDate: $("b_loadDate").value, loadTime: $("b_loadTime").value, vehType: vt, capacity: $("b_capacity").value.trim(), vehicles: parseInt($("b_vehicles").value, 10) || 1,
     material: $("b_material").value.trim(), qty: $("b_qty").value.trim(), po: $("b_po").value.trim(), notes: $("b_notes").value.trim(),
