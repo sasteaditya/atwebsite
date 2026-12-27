@@ -1194,6 +1194,10 @@ html[data-theme=dark] .atj{--atj-ink:#e9f1fa;--atj-muted:#a9bcd3;--atj-faint:#7f
   .atj-stops i{width:10px;height:10px}
   .atj-stops span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 }
+/* road: dots only, no numbers or words under them (names stay for screen readers) */
+.atj-stops span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.atj-stops button{padding:4px 0 6px}
+.atj-live .atj-road{height:52px}
 @media(prefers-reduced-motion:reduce){.atj-live .atj-step,.atj-live .atj-step>*,.atj-sc,.atj-stops i,.atj-truck,.atj-fill,.atj-wh{transition:none}}
 .atj-ph{width:300px;height:620px;border-radius:46px;background:#0d1424;padding:11px;box-shadow:0 34px 60px -24px rgba(8,22,52,.5),inset 0 0 0 2px #2b3753}
 .atj-ph::before{content:"";position:absolute;top:21px;left:50%;width:88px;height:24px;margin-left:-44px;background:#0d1424;border-radius:14px;z-index:3}
