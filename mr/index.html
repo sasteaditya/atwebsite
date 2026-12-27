@@ -1056,14 +1056,14 @@ html[data-theme=dark] .trk-f input{background:#0e2647;border-color:rgba(159,214,
           </div>
           <input type="text" id="qcHp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
           <div class="qc-est" id="qcEst" hidden aria-live="polite"></div>
-          <button class="btn btn-primary qc-go" type="button" id="qcNext2">ईमेल सत्यापित करा आणि पुढे जा <span aria-hidden="true">&rarr;</span></button>
+          <button class="btn btn-primary qc-go" type="button" id="qcNext2">मोबाइल सत्यापित करा आणि पुढे जा <span aria-hidden="true">&rarr;</span></button>
           <p class="rc-note"><a href="/privacy.html#recaptcha" target="_blank" rel="noopener">reCAPTCHA द्वारे संरक्षित</a></p>
         </div>
         <div class="qc-step" data-s="3" hidden>
           <p class="qc-fine qc-to" id="qcCodeTo"></p>
           <label><small>6 अंकी कोड</small><input id="qcCode" class="qc-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="------"></label>
           <button class="btn btn-primary qc-go" type="button" id="qcVerify">सत्यापित करा आणि पुढे जा <span aria-hidden="true">&rarr;</span></button>
-          <div class="qc-links"><button type="button" class="qc-link" id="qcResend">नवीन कोड पाठवा</button><button type="button" class="qc-link" id="qcBack2">ईमेल बदला</button></div>
+          <div class="qc-links"><button type="button" class="qc-link" id="qcResend">नवीन कोड पाठवा</button><button type="button" class="qc-link" id="qcBack2">नंबर बदला</button></div>
         </div>
         <p class="qc-msg" id="qcMsg" role="status" aria-live="polite"></p>
       </form>
@@ -1805,13 +1805,17 @@ $('qcSwap').onclick=()=>{const t=from.value,p=from.dataset.pid,m=from.dataset.ma
 function set(i,p,m,s){['pid','main','sec'].forEach((k,n)=>{const v=[p,m,s][n];if(v)i.dataset[k]=v;else delete i.dataset[k]})}
 const day=n=>{const d=new Date(Date.now()+n*864e5);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 $('qcDate').min=day(0);$('qcDate').value=day(1);
-const titles={1:['वाहन बुक करा','तुमचा तपशील टाका आणि पुढे जाऊन अंदाजे भाडे पाहा.'],2:['थोडा तपशील','अंदाजे भाडे पाहण्यासाठी तुमचा ईमेल सत्यापित करा.'],3:['तुमचा ईमेल तपासा','आम्ही पाठवलेला कोड टाका.']};
+const titles={1:['वाहन बुक करा','तुमचा तपशील टाका आणि पुढे जाऊन अंदाजे भाडे पाहा.'],2:['थोडा तपशील','अंदाजे भाडे पाहण्यासाठी तुमचा मोबाइल नंबर सत्यापित करा.'],3:['तुमचा SMS तपासा','आम्ही पाठवलेला कोड टाका.']};
+const titlesE={2:['थोडा तपशील','अंदाजे भाडे पाहण्यासाठी तुमचा ईमेल सत्यापित करा.'],3:['तुमचा ईमेल तपासा','आम्ही पाठवलेला कोड टाका.']};
+let via='sms';const T=n=>(via==='email'&&titlesE[n])||titles[n];
 function signedIn(){try{const t=localStorage.getItem('atPortal.token')||'',se=(localStorage.getItem('atPortal.email')||'').toLowerCase();return !!(t&&se&&se===email.value.trim().toLowerCase())}catch(e){return false}}
 function stepLabels(){if(step!==2)return;const si=signedIn(),b=$('qcNext2');
-  $('qcSub').textContent=si?'तुम्ही साइन इन आहात. बुकिंग निश्चित करण्यासाठी पुढे जा.':titles[2][1];
-  if(!b.disabled)b.innerHTML=(si?'बुकिंगकडे पुढे जा':'ईमेल सत्यापित करा आणि पुढे जा')+' <span aria-hidden="true">&rarr;</span>'}
+  $('qcSub').textContent=si?'तुम्ही साइन इन आहात. बुकिंग निश्चित करण्यासाठी पुढे जा.':T(2)[1];
+  if(!b.disabled)b.innerHTML=(si?'बुकिंगकडे पुढे जा':via==='email'?'ईमेल सत्यापित करा आणि पुढे जा':'मोबाइल सत्यापित करा आणि पुढे जा')+' <span aria-hidden="true">&rarr;</span>';
+  const vb=$('qcVia');if(vb){vb.hidden=si;vb.textContent=via==='email'?'त्याऐवजी मोबाइलने सत्यापित करा':'त्याऐवजी ईमेलने सत्यापित करा'}}
 function go(n){step=n;f.querySelectorAll('.qc-step').forEach(x=>{x.hidden=x.dataset.s!=String(n)});
-  $('qcTitle').textContent=titles[n][0];$('qcSub').textContent=titles[n][1];say('');stepLabels();
+  $('qcTitle').textContent=T(n)[0];$('qcSub').textContent=T(n)[1];say('');stepLabels();
+  if(n===3)$('qcBack2').textContent=via==='email'?'ईमेल बदला':'नंबर बदला';
   if(n===2){from.dispatchEvent(new Event('qc:set',{bubbles:true}))}
   if(n===2)$('qcSumRoute').textContent=(from.dataset.main||from.value.trim())+'  →  '+(to.dataset.main||to.value.trim());$('qcSumRoute').title=from.value.trim()+' to '+to.value.trim();
   const fo={1:from,2:$('qcName'),3:$('qcCode')}[n];setTimeout(()=>{try{fo.focus({preventScroll:n===1})}catch(e){}},30)}
@@ -1869,11 +1873,13 @@ async function sendCode(again){
   const em=email.value.trim().toLowerCase();
   const b=again?$('qcResend'):$('qcNext2');const old=b.innerHTML;b.disabled=true;if(!again)b.innerHTML='<span class="spin"></span>कोड पाठवत आहे...';say('');busy(true,again?'नवीन कोड पाठवत आहे...':'तुमचा कोड पाठवत आहे. यास काही सेकंद लागतात...');
   try{
-    await api('custLeadCode',{email:em,hp:$('qcHp').value,rc:await rcToken('lead_code')});
-    $('qcCodeTo').textContent=em+' वर आम्ही 6 अंकी कोड पाठवला आहे. यास एक मिनिट लागू शकतो; स्पॅम फोल्डरही तपासा.';
+    if(via==='sms'){const m=mob10($('qcMob').value);await api('custSmsCode',{mobile:m,hp:$('qcHp').value,rc:await rcToken('sms_code')});
+      $('qcCodeTo').textContent='+91 '+m+' वर आम्ही SMS ने 6 अंकी कोड पाठवला आहे. यास एक मिनिट लागू शकतो.'}
+    else{await api('custLeadCode',{email:em,hp:$('qcHp').value,rc:await rcToken('lead_code')});
+    $('qcCodeTo').textContent=em+' वर आम्ही 6 अंकी कोड पाठवला आहे. यास एक मिनिट लागू शकतो; स्पॅम फोल्डरही तपासा.'}
     $('qcCode').value='';resendAt=Date.now()+30000;clearTimeout(rt);tick();
     if(!again)go(3);else say('नवीन कोड येत आहे.','ok');
-  }catch(e){if(/unknown|setup|sign in again/i.test(e.message+(e.code||''))||e.code==='auth')fallback();else say(e.message,'err');if(again)b.disabled=false}
+  }catch(e){if(e.code==='sms'){say(e.message,'err');const vb=$('qcVia');if(vb)vb.hidden=false}else if(/unknown|setup|sign in again/i.test(e.message+(e.code||''))||e.code==='auth')fallback();else say(e.message,'err');if(again)b.disabled=false}
   finally{busy(false);if(!again){b.disabled=false;b.innerHTML=old}}}
 function next2(){
   const nm=$('qcName').value.trim(),em=email.value.trim();
@@ -1894,6 +1900,8 @@ async function trySession(){
   try{localStorage.setItem('atPortal.draft',JSON.stringify(mkDraft()));sessionStorage.setItem('atPortal.view','book')}catch(e){return false}
   say('तुम्ही साइन इन आहात. खाते उघडत आहे...','ok');location.href='/portal?confirm=1';return true}
 $('qcNext2').onclick=next2;$('qcResend').onclick=()=>sendCode(true);
+(function(){const vb=document.createElement('button');vb.type='button';vb.className='qc-link';vb.id='qcVia';vb.style.cssText='display:block;margin:10px auto 0';vb.textContent='त्याऐवजी ईमेलने सत्यापित करा';
+  vb.onclick=()=>{via=via==='email'?'sms':'email';say('');stepLabels()};$('qcNext2').after(vb)})();
 $('qcBack2').onclick=()=>{clearTimeout(rt);go(2)};
 function place(i){const full=i.value.trim(),main=i.dataset.main||full;return {name:main,lp:main,addr:i.dataset.main?full:'',pid:i.dataset.pid||''}}
 function mkDraft(){
@@ -1912,16 +1920,24 @@ try{const se=localStorage.getItem('atPortal.email');if(se&&localStorage.getItem(
 })();
 async function verify(){
   const code=$('qcCode').value.replace(/\D/g,'');
-  if(code.length!==6)return bad($('qcCode'),'ईमेलमधील 6 अंकी कोड टाका.');
+  if(code.length!==6)return bad($('qcCode'),via==='email'?'ईमेलमधील 6 अंकी कोड टाका.':'SMS मधील 6 अंकी कोड टाका.');
   const b=$('qcVerify'),old=b.innerHTML;if(b.disabled)return;b.disabled=true;b.innerHTML='<span class="spin"></span>तपासत आहे...';say('');busy(true,'तुमचा कोड तपासून खाते उघडत आहे...');
   const em=email.value.trim().toLowerCase();
   try{
-    const j=await api('custLeadVerify',{email:em,code,name:$('qcName').value.trim(),company:$('qcCo').value.trim(),mobile:mob10($('qcMob').value)});
+    let j;
+    if(via==='email')j=await api('custLeadVerify',{email:em,code,name:$('qcName').value.trim(),company:$('qcCo').value.trim(),mobile:mob10($('qcMob').value)});
+    else{j=await api('custSmsVerify',{mobile:mob10($('qcMob').value),code});
+      if(j.needEmail)j=await api('custSmsSignup',{signup:j.signup,name:$('qcName').value.trim(),company:$('qcCo').value.trim(),email:em});}
+    const em2=String((j.account&&j.account.email)||em).toLowerCase();
     const draft=mkDraft();
-    try{localStorage.setItem('atPortal.token',j.token);localStorage.setItem('atPortal.email',em);localStorage.setItem('atPortal.profile',JSON.stringify({email:em.toLowerCase(),name:$('qcName').value.trim(),company:$('qcCo').value.trim(),mobile:mob10($('qcMob').value)}));localStorage.setItem('atPortal.draft',JSON.stringify(draft));sessionStorage.setItem('atPortal.view','book')}catch(e){}
+    try{localStorage.setItem('atPortal.token',j.token);localStorage.setItem('atPortal.email',em2);localStorage.setItem('atPortal.profile',JSON.stringify({email:em2,name:$('qcName').value.trim(),company:$('qcCo').value.trim(),mobile:mob10($('qcMob').value)}));localStorage.setItem('atPortal.draft',JSON.stringify(draft));sessionStorage.setItem('atPortal.view','book')}catch(e){}
     busy(false);say('सत्यापित झाले. खाते उघडत आहे...','ok');
     location.href='/portal?confirm=1';
-  }catch(e){busy(false);say(e.message,'err');$('qcCode').select();b.disabled=false;b.innerHTML=old}}
+  }catch(e){busy(false);say(e.message,'err');b.disabled=false;b.innerHTML=old;
+    if(e.code==='exists'){const x=document.createElement('button');x.type='button';x.className='qc-link';x.textContent='त्याऐवजी ईमेल कोडने सत्यापित करा';
+      x.onclick=()=>{via='email';go(2);sendCode(false)};msg.appendChild(document.createTextNode(' '));msg.appendChild(x)}
+    else if(e.code==='expired'||e.code==='taken'){go(2)}
+    else $('qcCode').select()}}
 $('qcVerify').onclick=verify;
 $('qcCode').addEventListener('input',()=>{const v=$('qcCode').value.replace(/\D/g,'').slice(0,6);$('qcCode').value=v;if(v.length===6)verify()});
 f.addEventListener('submit',e=>{e.preventDefault();if(step===1)next1();else if(step===2)next2();else verify()});

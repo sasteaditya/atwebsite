@@ -1055,14 +1055,14 @@ html[data-theme=dark] .trk-f input{background:#0e2647;border-color:rgba(159,214,
           </div>
           <input type="text" id="qcHp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
           <div class="qc-est" id="qcEst" hidden aria-live="polite"></div>
-          <button class="btn btn-primary qc-go" type="button" id="qcNext2">Verify email and continue <span aria-hidden="true">&rarr;</span></button>
+          <button class="btn btn-primary qc-go" type="button" id="qcNext2">Verify mobile and continue <span aria-hidden="true">&rarr;</span></button>
           <p class="rc-note"><a href="privacy.html#recaptcha" target="_blank" rel="noopener">Protected by reCAPTCHA</a></p>
         </div>
         <div class="qc-step" data-s="3" hidden>
           <p class="qc-fine qc-to" id="qcCodeTo"></p>
           <label><small>6-digit code</small><input id="qcCode" class="qc-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="------"></label>
           <button class="btn btn-primary qc-go" type="button" id="qcVerify">Verify and continue <span aria-hidden="true">&rarr;</span></button>
-          <div class="qc-links"><button type="button" class="qc-link" id="qcResend">Send a new code</button><button type="button" class="qc-link" id="qcBack2">Change email</button></div>
+          <div class="qc-links"><button type="button" class="qc-link" id="qcResend">Send a new code</button><button type="button" class="qc-link" id="qcBack2">Change number</button></div>
         </div>
         <p class="qc-msg" id="qcMsg" role="status" aria-live="polite"></p>
       </form>
@@ -1803,13 +1803,17 @@ $('qcSwap').onclick=()=>{const t=from.value,p=from.dataset.pid,m=from.dataset.ma
 function set(i,p,m,s){['pid','main','sec'].forEach((k,n)=>{const v=[p,m,s][n];if(v)i.dataset[k]=v;else delete i.dataset[k]})}
 const day=n=>{const d=new Date(Date.now()+n*864e5);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 $('qcDate').min=day(0);$('qcDate').value=day(1);
-const titles={1:['Book a vehicle','Enter your details and continue to check your estimated freight rate.'],2:['A few details','Verify your email to see your estimated freight rate.'],3:['Check your email','Enter the code we sent you.']};
+const titles={1:['Book a vehicle','Enter your details and continue to check your estimated freight rate.'],2:['A few details','Verify your mobile to see your estimated freight rate.'],3:['Check your SMS','Enter the code we sent you.']};
+const titlesE={2:['A few details','Verify your email to see your estimated freight rate.'],3:['Check your email','Enter the code we sent you.']};
+let via='sms';const T=n=>(via==='email'&&titlesE[n])||titles[n];
 function signedIn(){try{const t=localStorage.getItem('atPortal.token')||'',se=(localStorage.getItem('atPortal.email')||'').toLowerCase();return !!(t&&se&&se===email.value.trim().toLowerCase())}catch(e){return false}}
 function stepLabels(){if(step!==2)return;const si=signedIn(),b=$('qcNext2');
-  $('qcSub').textContent=si?'You are signed in. Continue to confirm your booking.':titles[2][1];
-  if(!b.disabled)b.innerHTML=(si?'Continue to booking':'Verify email and continue')+' <span aria-hidden="true">&rarr;</span>'}
+  $('qcSub').textContent=si?'You are signed in. Continue to confirm your booking.':T(2)[1];
+  if(!b.disabled)b.innerHTML=(si?'Continue to booking':via==='email'?'Verify email and continue':'Verify mobile and continue')+' <span aria-hidden="true">&rarr;</span>';
+  const vb=$('qcVia');if(vb){vb.hidden=si;vb.textContent=via==='email'?'Verify by mobile instead':'Verify by email instead'}}
 function go(n){step=n;f.querySelectorAll('.qc-step').forEach(x=>{x.hidden=x.dataset.s!=String(n)});
-  $('qcTitle').textContent=titles[n][0];$('qcSub').textContent=titles[n][1];say('');stepLabels();
+  $('qcTitle').textContent=T(n)[0];$('qcSub').textContent=T(n)[1];say('');stepLabels();
+  if(n===3)$('qcBack2').textContent=via==='email'?'Change email':'Change number';
   if(n===2){from.dispatchEvent(new Event('qc:set',{bubbles:true}))}
   if(n===2)$('qcSumRoute').textContent=(from.dataset.main||from.value.trim())+'  →  '+(to.dataset.main||to.value.trim());$('qcSumRoute').title=from.value.trim()+' to '+to.value.trim();
   const fo={1:from,2:$('qcName'),3:$('qcCode')}[n];setTimeout(()=>{try{fo.focus({preventScroll:n===1})}catch(e){}},30)}
@@ -1867,11 +1871,13 @@ async function sendCode(again){
   const em=email.value.trim().toLowerCase();
   const b=again?$('qcResend'):$('qcNext2');const old=b.innerHTML;b.disabled=true;if(!again)b.innerHTML='<span class="spin"></span>Sending code...';say('');busy(true,again?'Sending a new code...':'Sending your code. This takes a few seconds...');
   try{
-    await api('custLeadCode',{email:em,hp:$('qcHp').value,rc:await rcToken('lead_code')});
-    $('qcCodeTo').textContent='We sent a 6-digit code to '+em+'. It can take a minute; check the spam folder too.';
+    if(via==='sms'){const m=mob10($('qcMob').value);await api('custSmsCode',{mobile:m,hp:$('qcHp').value,rc:await rcToken('sms_code')});
+      $('qcCodeTo').textContent='We sent a 6-digit code by SMS to +91 '+m+'. It can take a minute.'}
+    else{await api('custLeadCode',{email:em,hp:$('qcHp').value,rc:await rcToken('lead_code')});
+    $('qcCodeTo').textContent='We sent a 6-digit code to '+em+'. It can take a minute; check the spam folder too.'}
     $('qcCode').value='';resendAt=Date.now()+30000;clearTimeout(rt);tick();
     if(!again)go(3);else say('A new code is on its way.','ok');
-  }catch(e){if(/unknown|setup|sign in again/i.test(e.message+(e.code||''))||e.code==='auth')fallback();else say(e.message,'err');if(again)b.disabled=false}
+  }catch(e){if(e.code==='sms'){say(e.message,'err');const vb=$('qcVia');if(vb)vb.hidden=false}else if(/unknown|setup|sign in again/i.test(e.message+(e.code||''))||e.code==='auth')fallback();else say(e.message,'err');if(again)b.disabled=false}
   finally{busy(false);if(!again){b.disabled=false;b.innerHTML=old}}}
 function next2(){
   const nm=$('qcName').value.trim(),em=email.value.trim();
@@ -1892,6 +1898,8 @@ async function trySession(){
   try{localStorage.setItem('atPortal.draft',JSON.stringify(mkDraft()));sessionStorage.setItem('atPortal.view','book')}catch(e){return false}
   say('You are signed in. Opening your account...','ok');location.href='/portal?confirm=1';return true}
 $('qcNext2').onclick=next2;$('qcResend').onclick=()=>sendCode(true);
+(function(){const vb=document.createElement('button');vb.type='button';vb.className='qc-link';vb.id='qcVia';vb.style.cssText='display:block;margin:10px auto 0';vb.textContent='Verify by email instead';
+  vb.onclick=()=>{via=via==='email'?'sms':'email';say('');stepLabels()};$('qcNext2').after(vb)})();
 $('qcBack2').onclick=()=>{clearTimeout(rt);go(2)};
 function place(i){const full=i.value.trim(),main=i.dataset.main||full;return {name:main,lp:main,addr:i.dataset.main?full:'',pid:i.dataset.pid||''}}
 function mkDraft(){
@@ -1910,16 +1918,24 @@ try{const se=localStorage.getItem('atPortal.email');if(se&&localStorage.getItem(
 })();
 async function verify(){
   const code=$('qcCode').value.replace(/\D/g,'');
-  if(code.length!==6)return bad($('qcCode'),'Enter the 6-digit code from the email.');
+  if(code.length!==6)return bad($('qcCode'),via==='email'?'Enter the 6-digit code from the email.':'Enter the 6-digit code from the SMS.');
   const b=$('qcVerify'),old=b.innerHTML;if(b.disabled)return;b.disabled=true;b.innerHTML='<span class="spin"></span>Checking...';say('');busy(true,'Checking your code and opening your account...');
   const em=email.value.trim().toLowerCase();
   try{
-    const j=await api('custLeadVerify',{email:em,code,name:$('qcName').value.trim(),company:$('qcCo').value.trim(),mobile:mob10($('qcMob').value)});
+    let j;
+    if(via==='email')j=await api('custLeadVerify',{email:em,code,name:$('qcName').value.trim(),company:$('qcCo').value.trim(),mobile:mob10($('qcMob').value)});
+    else{j=await api('custSmsVerify',{mobile:mob10($('qcMob').value),code});
+      if(j.needEmail)j=await api('custSmsSignup',{signup:j.signup,name:$('qcName').value.trim(),company:$('qcCo').value.trim(),email:em});}
+    const em2=String((j.account&&j.account.email)||em).toLowerCase();
     const draft=mkDraft();
-    try{localStorage.setItem('atPortal.token',j.token);localStorage.setItem('atPortal.email',em);localStorage.setItem('atPortal.profile',JSON.stringify({email:em.toLowerCase(),name:$('qcName').value.trim(),company:$('qcCo').value.trim(),mobile:mob10($('qcMob').value)}));localStorage.setItem('atPortal.draft',JSON.stringify(draft));sessionStorage.setItem('atPortal.view','book')}catch(e){}
+    try{localStorage.setItem('atPortal.token',j.token);localStorage.setItem('atPortal.email',em2);localStorage.setItem('atPortal.profile',JSON.stringify({email:em2,name:$('qcName').value.trim(),company:$('qcCo').value.trim(),mobile:mob10($('qcMob').value)}));localStorage.setItem('atPortal.draft',JSON.stringify(draft));sessionStorage.setItem('atPortal.view','book')}catch(e){}
     busy(false);say('Verified. Opening your account...','ok');
     location.href='/portal?confirm=1';
-  }catch(e){busy(false);say(e.message,'err');$('qcCode').select();b.disabled=false;b.innerHTML=old}}
+  }catch(e){busy(false);say(e.message,'err');b.disabled=false;b.innerHTML=old;
+    if(e.code==='exists'){const x=document.createElement('button');x.type='button';x.className='qc-link';x.textContent='Verify with an email code instead';
+      x.onclick=()=>{via='email';go(2);sendCode(false)};msg.appendChild(document.createTextNode(' '));msg.appendChild(x)}
+    else if(e.code==='expired'||e.code==='taken'){go(2)}
+    else $('qcCode').select()}}
 $('qcVerify').onclick=verify;
 $('qcCode').addEventListener('input',()=>{const v=$('qcCode').value.replace(/\D/g,'').slice(0,6);$('qcCode').value=v;if(v.length===6)verify()});
 f.addEventListener('submit',e=>{e.preventDefault();if(step===1)next1();else if(step===2)next2();else verify()});
