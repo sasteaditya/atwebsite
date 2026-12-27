@@ -1194,6 +1194,7 @@ html[data-theme=dark] .atj{--atj-ink:#e9f1fa;--atj-muted:#a9bcd3;--atj-faint:#7f
   .atj-stops i{width:10px;height:10px}
   .atj-stops span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 }
+@media(max-width:900px){.atj-live .atj-wrap{row-gap:4px;padding-top:12px}.atj-live .atj-lead{font-size:14px;line-height:1.45}.atj-live .atj-ph{top:0}.atj-live .atj-n{font-size:30px;margin-bottom:2px}.atj-live .atj-step h3{font-size:21px;margin-bottom:6px}.atj-live .atj-step .atj-note{margin-top:8px;padding:7px 11px}.atj-live .atj-get{margin-top:10px}}
 /* road: dots only, no numbers or words under them (names stay for screen readers) */
 .atj-stops span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .atj-stops button{padding:4px 0 6px}
@@ -1392,7 +1393,7 @@ html[data-theme=dark] .atj{--atj-ink:#e9f1fa;--atj-muted:#a9bcd3;--atj-faint:#7f
   function fit() {
     var h = pcell.clientHeight, s;
     if (innerWidth <= 900) {   // phones and tablets: the top of the phone shows above the bottom edge
-      s = Math.min(innerWidth < 600 ? .82 : 1, (pcell.clientWidth - 40) / 300);
+      s = Math.min(1, (pcell.clientWidth - 56) / 300);
       sec.classList.toggle('atj-nophone', h < 150);
     } else {   // desktop: as tall as the pinned area allows, next to the text
       var cs = getComputedStyle(wrap);
