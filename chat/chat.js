@@ -19,7 +19,7 @@
     title: "आदित्य ट्रान्सपोर्ट", sub: "सहाय्यक", open: "चॅट उघडा", close: "बंद करा",
     hi: "नमस्कार! मी आदित्य ट्रान्सपोर्टचा सहाय्यक आहे. बुकिंग, ट्रॅकिंग, वाहने आणि मालाबद्दल विचारा.",
     ph: "तुमचा प्रश्न लिहा", send: "पाठवा", wa: "WhatsApp वर बोला", wait: "लिहीत आहे",
-    note: "हा AI सहाय्यक आहे. पासवर्ड, OTP किंवा कार्डची माहिती पाठवू नका.",
+    note: "मी AI आहे आणि माझ्याकडून चुका होऊ शकतात.",
     err: "माफ करा, आत्ता उत्तर देता आले नाही. कृपया WhatsApp वर संपर्क साधा.",
     wamsg: "नमस्कार, मला आदित्य ट्रान्सपोर्टकडून माहिती हवी आहे.",
     leadT:"चॅट सुरू करण्यापूर्वी",leadP:"आवश्यक असल्यास आम्ही तुमच्याशी संपर्क साधू. तुमचा ईमेल किंवा मोबाईल नंबर द्या.",lname:"नाव (ऐच्छिक)",lcon:"ईमेल किंवा मोबाईल नंबर",start:"चॅट सुरू करा",bad:"कृपया योग्य ईमेल किंवा 10 अंकी मोबाईल नंबर टाका.",lnote:"ही माहिती फक्त तुमच्या चौकशीला उत्तर देण्यासाठी वापरली जाईल.",
@@ -28,7 +28,7 @@
     title: "Aditya Transport", sub: "Assistant", open: "Open chat", close: "Close chat",
     hi: "Hello! I am the Aditya Transport assistant. Ask me about booking, tracking, vehicles and materials.",
     ph: "Type your question", send: "Send", wa: "Talk to us on WhatsApp", wait: "Typing",
-    note: "This is an AI assistant. Please do not share passwords, OTPs or card details.",
+    note: "I am an AI and I can make mistakes.",
     err: "Sorry, I cannot answer right now. Please contact us on WhatsApp.",
     wamsg: "Hello, I would like some information from Aditya Transport.",
     leadT:"Before we start",leadP:"So that we can reach you if needed, please share your email or mobile number.",lname:"Name (optional)",lcon:"Email or mobile number",start:"Start chat",bad:"Please enter a valid email or a 10-digit mobile number.",lnote:"We use this only to reply about your enquiry.",
@@ -51,6 +51,7 @@
     ".atc-p{position:absolute;right:0;bottom:70px;width:370px;max-width:calc(100vw - 24px);height:min(560px,calc(100vh - 110px));display:none;flex-direction:column;background:var(--c-bg);border:1px solid var(--c-line);border-radius:18px;box-shadow:0 18px 50px rgba(11,31,58,.35);overflow:hidden}" +
     ".atc.open .atc-p{display:flex;animation:atcin .22s ease-out}@keyframes atcin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}" +
     ".atc-h{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#0b1f3a;color:#fff}" +
+    ".atc-lg{height:38px;width:auto;flex:none;display:block}" +
     ".atc-av{width:36px;height:36px;border-radius:50%;background:#1f7fc0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:none}" +
     ".atc-h b{display:block;font-size:15px;line-height:1.2}.atc-h span.s{display:block;font-size:12px;color:#9fd6f5}" +
     ".atc-h .sp{flex:1}.atc-x{background:transparent;border:0;color:#fff;cursor:pointer;font-size:24px;line-height:1;padding:4px 8px;border-radius:8px}.atc-x:hover{background:rgba(255,255,255,.12)}" +
@@ -72,7 +73,7 @@
 
   var WAICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.100-1.500-1.100-2.800 0-1.400.7-2 1-2.300.2-.3.500-.3.700-.3h.5c.2 0 .4 0 .6.500l.8 2c.1.200.1.300 0 .5l-.3.400-.4.400c-.1.200-.3.300-.1.600.2.300.8 1.300 1.700 2 1.100 1 2.100 1.300 2.400 1.400.3.100.5.100.6-.1l.9-1.100c.2-.3.400-.2.700-.1l1.900.9c.3.100.5.200.5.300.1.200.1.800-.100 1.400z"/></svg>';
   var root = document.createElement("div"); root.className = "atc";
-  root.innerHTML = '<div class="atc-p" role="dialog" aria-label="' + T.title + '"><div class="atc-h"><span class="atc-av">AT</span><div><b>' + T.title + '</b><span class="s">' + T.sub + '</span></div><span class="sp"></span><button class="atc-x" type="button" aria-label="' + T.close + '">&times;</button></div>' +
+  root.innerHTML = '<div class="atc-p" role="dialog" aria-label="' + T.title + '"><div class="atc-h"><img class="atc-lg" src="/images/logo-white.png" alt="" width="46" height="38"><div><b>' + T.title + '</b><span class="s">' + T.sub + '</span></div><span class="sp"></span><button class="atc-x" type="button" aria-label="' + T.close + '">&times;</button></div>' +
     '<form class="atc-lead" novalidate><h3>' + T.leadT + '</h3><p>' + T.leadP + '</p><div><label for="atc-n">' + T.lname + '</label><input id="atc-n" name="name" maxlength="60" autocomplete="name"></div><div><label for="atc-c">' + T.lcon + '</label><input id="atc-c" name="contact" maxlength="120" autocomplete="email tel" required></div><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><div class="er" role="alert"></div><button type="submit">' + T.start + '</button><small>' + T.lnote + '</small></form>' +
     '<div class="atc-m" aria-live="polite"></div><div class="atc-ch"></div>' +
     '<a class="atc-wa" target="_blank" rel="noopener" href="https://wa.me/' + WA + '?text=' + encodeURIComponent(T.wamsg) + '">' + WAICON + T.wa + '</a>' +
