@@ -4,6 +4,16 @@
   if (window.__atChat) return; window.__atChat = 1;
   var API = "https://script.google.com/macros/s/AKfycbzSpHDJ2-i3b35geMmvIl3z8ZbAuBX0q1aK67kpYssWdmNwEsm7xXbnmhusUfHM33Ae/exec";
   var WA = "918007500060";
+  /* Google reCAPTCHA v3 site key (public). The secret key stays in the LR Desk script. */
+  var RC_SITE = "6Lfi2UAuAAAAANin1NaG7kan-qmaR9_Gv2otRGXy", rcLoaded = false;
+  function rcLoad() { if (!RC_SITE || rcLoaded) return; rcLoaded = true; var s = document.createElement("script"); s.src = "https://www.google.com/recaptcha/api.js?render=" + encodeURIComponent(RC_SITE); s.async = true; document.head.appendChild(s); }
+  function rcToken(action) {
+    return new Promise(function (res) {
+      if (!RC_SITE) return res(""); rcLoad(); var n = 0;
+      function run() { try { grecaptcha.ready(function () { grecaptcha.execute(RC_SITE, { action: action }).then(res, function () { res(""); }); }); } catch (e) { res(""); } }
+      var t = setInterval(function () { if (window.grecaptcha && grecaptcha.ready) { clearInterval(t); run(); } else if (++n > 40) { clearInterval(t); res(""); } }, 100);
+    });
+  }
   var MR = /^mr/i.test(document.documentElement.lang || "");
   var T = MR ? {
     title: "आदित्य ट्रान्सपोर्ट", sub: "सहाय्यक", open: "चॅट उघडा", close: "बंद करा",
@@ -99,7 +109,9 @@
     hist.push({ role: "user", text: text }); save(); add("user", text); ta.value = ""; ta.style.height = "auto";
     var wait = document.createElement("div"); wait.className = "atc-b bot"; wait.setAttribute("aria-label", T.wait); wait.innerHTML = '<span class="atc-dots"><i></i><i></i><i></i></span>'; box.appendChild(wait); box.scrollTop = box.scrollHeight;
     var ctl = window.AbortController ? new AbortController() : null, to = setTimeout(function () { if (ctl) ctl.abort(); }, 30000);
-    fetch(API, { method: "POST", body: JSON.stringify({ action: "chat", sid: sid, lang: MR ? "mr" : "en", messages: hist.slice(-8) }), signal: ctl ? ctl.signal : undefined })
+    rcToken("chat").then(function (rc) {
+      return fetch(API, { method: "POST", body: JSON.stringify({ action: "chat", sid: sid, rc: rc, lang: MR ? "mr" : "en", messages: hist.slice(-8) }), signal: ctl ? ctl.signal : undefined });
+    })
       .then(function (r) { return r.json(); })
       .then(function (j) { var ok = j && j.ok && j.reply; done(ok ? j.reply : T.err, ok, !ok || j.wa); })
       .catch(function () { done(T.err, false, true); });
@@ -117,14 +129,16 @@
     var isMail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v), isMob = !isMail && /^[6-9]\d{9}$/.test(digits);
     if (!isMail && !isMob) { er.textContent = T.bad; lead.elements.contact.focus(); return; }
     er.textContent = ""; var b = lead.querySelector("button"); b.disabled = true;
-    var ctl = window.AbortController ? new AbortController() : null, to = setTimeout(function () { if (ctl) ctl.abort(); }, 8000);
+    var ctl = window.AbortController ? new AbortController() : null, to = setTimeout(function () { if (ctl) ctl.abort(); }, 12000);
     function go() { clearTimeout(to); try { localStorage.setItem("at-chat-lead", "1"); } catch (e) { try { sessionStorage.setItem("at-chat-lead", "1"); } catch (e2) {} } hasLead = true; b.disabled = false; startChat(); }
-    fetch(API, { method: "POST", body: JSON.stringify({ action: "chatLead", sid: sid, lang: MR ? "mr" : "en", name: lead.elements.name.value.trim(), email: isMail ? v : "", mobile: isMob ? digits : "", website: lead.elements.website.value }), signal: ctl ? ctl.signal : undefined }).then(go, go);
+    rcToken("chat_lead").then(function (rc) {
+      fetch(API, { method: "POST", body: JSON.stringify({ action: "chatLead", sid: sid, rc: rc, lang: MR ? "mr" : "en", name: lead.elements.name.value.trim(), email: isMail ? v : "", mobile: isMob ? digits : "", website: lead.elements.website.value }), signal: ctl ? ctl.signal : undefined }).then(go, go);
+    });
   });
   form.addEventListener("submit", function (e) { e.preventDefault(); ask(ta.value); });
   ta.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(ta.value); } });
   ta.addEventListener("input", function () { ta.style.height = "auto"; ta.style.height = Math.min(96, ta.scrollHeight) + "px"; });
-  function open(v) { root.classList.toggle("open", v); fab.setAttribute("aria-expanded", v ? "true" : "false"); if (v) { if (!hasLead) { root.classList.add("lead"); setTimeout(function () { lead.elements.contact.focus(); }, 60); return; } if (!box.children.length) render(); setTimeout(function () { ta.focus(); box.scrollTop = box.scrollHeight; }, 60); } else fab.focus(); }
+  function open(v) { root.classList.toggle("open", v); if (v) rcLoad(); fab.setAttribute("aria-expanded", v ? "true" : "false"); if (v) { if (!hasLead) { root.classList.add("lead"); setTimeout(function () { lead.elements.contact.focus(); }, 60); return; } if (!box.children.length) render(); setTimeout(function () { ta.focus(); box.scrollTop = box.scrollHeight; }, 60); } else fab.focus(); }
   fab.onclick = function () { open(true); };
   root.querySelector(".atc-x").onclick = function () { open(false); };
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && root.classList.contains("open")) open(false); });
