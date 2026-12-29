@@ -16,7 +16,7 @@
   }
   var MR = /^mr/i.test(document.documentElement.lang || "");
   var T = MR ? {
-    title: "आदित्य ट्रान्सपोर्ट", sub: "सहाय्यक", open: "चॅट उघडा", close: "बंद करा",
+    title: "आदित्य ट्रान्सपोर्ट", sub: "ऑनलाइन", help: "मदत हवी आहे का?", open: "चॅट उघडा", close: "बंद करा",
     hi: "नमस्कार! मी आदित्य ट्रान्सपोर्टचा सहाय्यक आहे. बुकिंग, ट्रॅकिंग, वाहने आणि मालाबद्दल विचारा.",
     ph: "तुमचा प्रश्न लिहा", send: "पाठवा", wa: "WhatsApp वर बोला", wait: "लिहीत आहे",
     note: "मी AI आहे आणि माझ्याकडून चुका होऊ शकतात.",
@@ -25,7 +25,7 @@
     leadT:"चॅट सुरू करण्यापूर्वी",leadP:"आवश्यक असल्यास आम्ही तुमच्याशी संपर्क साधू. तुमचा ईमेल किंवा मोबाईल नंबर द्या.",lname:"नाव (ऐच्छिक)",lcon:"ईमेल किंवा मोबाईल नंबर",start:"चॅट सुरू करा",bad:"कृपया योग्य ईमेल किंवा 10 अंकी मोबाईल नंबर टाका.",lnote:"ही माहिती फक्त तुमच्या चौकशीला उत्तर देण्यासाठी वापरली जाईल.",
     chips: ["भाड्याचा अंदाज कसा मिळेल?", "माझा माल कसा ट्रॅक करायचा?", "कोणती वाहने उपलब्ध आहेत?", "पार्ट लोडची चौकशी"]
   } : {
-    title: "Aditya Transport", sub: "Assistant", open: "Open chat", close: "Close chat",
+    title: "Aditya Transport", sub: "Online", help: "Do you need help?", open: "Open chat", close: "Close chat",
     hi: "Hello! I am the Aditya Transport assistant. Ask me about booking, tracking, vehicles and materials.",
     ph: "Type your question", send: "Send", wa: "Talk to us on WhatsApp", wait: "Typing",
     note: "I am an AI and I can make mistakes.",
@@ -45,12 +45,15 @@
   var css = ".atc,.atc *{box-sizing:border-box}" +
     ".atc{--c-ac:#1f7fc0;--c-bg:#fff;--c-ink:#0b1f3a;--c-mut:#5a6b82;--c-line:#dce6f2;--c-me:#1f7fc0;--c-bot:#eef4fb;position:fixed;right:18px;bottom:18px;z-index:70;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Devanagari',sans-serif;font-size:15px;line-height:1.45;color:var(--c-ink)}" +
     "html[data-theme=dark] .atc{--c-bg:#0f2a4a;--c-ink:#e9f1fa;--c-mut:#a9bcd3;--c-line:rgba(159,214,245,.2);--c-me:#2a8fd6;--c-bot:#173a63}" +
-    ".atc-fab{width:58px;height:58px;border-radius:50%;border:0;background:var(--c-ac);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(11,31,58,.35);transition:transform .2s}" +
+    ".atc-fab{height:58px;border-radius:999px;border:0;background:var(--c-ac);color:#fff;cursor:pointer;display:flex;align-items:center;gap:10px;padding:0 20px 0 9px;font:inherit;font-weight:700;font-size:15px;box-shadow:0 8px 24px rgba(11,31,58,.35);transition:transform .2s}" +
+    ".atc-fab .av{position:relative;width:40px;height:40px;border-radius:50%;background:#fff;color:var(--c-ac);display:flex;align-items:center;justify-content:center;flex:none}.atc-fab .av svg{width:26px;height:26px}.atc-fab .av:after{content:\"\";position:absolute;right:-1px;bottom:0;width:12px;height:12px;border-radius:50%;background:#25d366;border:2px solid var(--c-ac)}" +
+    ".atc.open .atc-fab{padding:0 9px}.atc.open .atc-fab .tx{display:none}" +
     ".atc-fab:hover{transform:scale(1.07)}.atc-fab:focus-visible,.atc button:focus-visible,.atc a:focus-visible,.atc textarea:focus-visible{outline:3px solid #f5b324;outline-offset:2px}" +
-    ".atc-fab svg{width:28px;height:28px}" +
+    "" +
     ".atc-p{position:absolute;right:0;bottom:70px;width:370px;max-width:calc(100vw - 24px);height:min(560px,calc(100vh - 110px));display:none;flex-direction:column;background:var(--c-bg);border:1px solid var(--c-line);border-radius:18px;box-shadow:0 18px 50px rgba(11,31,58,.35);overflow:hidden}" +
     ".atc.open .atc-p{display:flex;animation:atcin .22s ease-out}@keyframes atcin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}" +
     ".atc-h{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#0b1f3a;color:#fff}" +
+    ".atc-on{display:inline-block;width:9px;height:9px;border-radius:50%;background:#25d366;margin-right:6px;box-shadow:0 0 0 0 rgba(37,211,102,.6);animation:atcp 2s infinite;vertical-align:baseline}@keyframes atcp{0%{box-shadow:0 0 0 0 rgba(37,211,102,.6)}70%{box-shadow:0 0 0 7px rgba(37,211,102,0)}100%{box-shadow:0 0 0 0 rgba(37,211,102,0)}}" +
     ".atc-lg{height:38px;width:auto;flex:none;display:block}" +
     ".atc-av{width:36px;height:36px;border-radius:50%;background:#1f7fc0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:none}" +
     ".atc-h b{display:block;font-size:15px;line-height:1.2}.atc-h span.s{display:block;font-size:12px;color:#9fd6f5}" +
@@ -73,12 +76,12 @@
 
   var WAICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.100-1.500-1.100-2.800 0-1.400.7-2 1-2.300.2-.3.500-.3.700-.3h.5c.2 0 .4 0 .6.500l.8 2c.1.200.1.300 0 .5l-.3.400-.4.400c-.1.200-.3.300-.1.600.2.300.8 1.300 1.700 2 1.100 1 2.100 1.300 2.400 1.400.3.100.5.100.6-.1l.9-1.100c.2-.3.400-.2.700-.1l1.900.9c.3.100.5.200.5.300.1.200.1.800-.100 1.400z"/></svg>';
   var root = document.createElement("div"); root.className = "atc";
-  root.innerHTML = '<div class="atc-p" role="dialog" aria-label="' + T.title + '"><div class="atc-h"><img class="atc-lg" src="/images/logo-white.png" alt="" width="46" height="38"><div><b>' + T.title + '</b><span class="s">' + T.sub + '</span></div><span class="sp"></span><button class="atc-x" type="button" aria-label="' + T.close + '">&times;</button></div>' +
+  root.innerHTML = '<div class="atc-p" role="dialog" aria-label="' + T.title + '"><div class="atc-h"><img class="atc-lg" src="/images/logo-white.png" alt="" width="46" height="38"><div><b>' + T.title + '</b><span class="s"><i class="atc-on"></i>' + T.sub + '</span></div><span class="sp"></span><button class="atc-x" type="button" aria-label="' + T.close + '">&times;</button></div>' +
     '<form class="atc-lead" novalidate><h3>' + T.leadT + '</h3><p>' + T.leadP + '</p><div><label for="atc-n">' + T.lname + '</label><input id="atc-n" name="name" maxlength="60" autocomplete="name"></div><div><label for="atc-c">' + T.lcon + '</label><input id="atc-c" name="contact" maxlength="120" autocomplete="email tel" required></div><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><div class="er" role="alert"></div><button type="submit">' + T.start + '</button><small>' + T.lnote + '</small></form>' +
     '<div class="atc-m" aria-live="polite"></div><div class="atc-ch"></div>' +
     '<a class="atc-wa" target="_blank" rel="noopener" href="https://wa.me/' + WA + '?text=' + encodeURIComponent(T.wamsg) + '">' + WAICON + T.wa + '</a>' +
     '<form class="atc-f"><textarea rows="1" maxlength="500" placeholder="' + T.ph + '" aria-label="' + T.ph + '"></textarea><button type="submit">' + T.send + '</button></form><div class="atc-n">' + T.note + '</div></div>' +
-    '<button class="atc-fab" type="button" aria-label="' + T.open + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.7 7.1L3 21l1.900-5.600A8 8 0 1 1 21 12z"/><path d="M8.500 11h7M8.500 14h4.500"/></svg></button>';
+    '<button class="atc-fab" type="button" aria-label="' + T.open + '"><span class="av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v2.5"/><circle cx="12" cy="2.6" r="1" fill="currentColor"/><rect x="5" y="5.5" width="14" height="11" rx="4"/><path d="M3 10v3M21 10v3"/><circle cx="9.2" cy="10.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.8" cy="10.2" r="1.1" fill="currentColor" stroke="none"/><path d="M9.3 13.2c1.6 1.3 3.8 1.3 5.4 0"/><path d="M8 16.5v2.2c0 .8.7 1.3 1.4 1.1L12 18.7l2.600 1.100c.7.200 1.400-.300 1.400-1.100v-2.200"/></svg></span><span class="tx">' + T.help + '</span></button>';
   document.body.appendChild(root);
   var lead = root.querySelector(".atc-lead"), box = root.querySelector(".atc-m"), chips = root.querySelector(".atc-ch"), form = root.querySelector(".atc-f"), ta = form.querySelector("textarea"), btn = form.querySelector("button"), fab = root.querySelector(".atc-fab");
   var busy = false, waOn = false;
